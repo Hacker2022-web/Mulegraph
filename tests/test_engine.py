@@ -129,3 +129,80 @@ def test_upload_api_and_download():
             client.get("/api/sample.csv").content
             == (DATA / "transactions.csv").read_bytes()
         )
+
+
+def test_replay_preserves_direction_order_and_parallel_payments():
+    net = build(
+        ("A", "B", 12, 22), ("A", "B", 19, 12), ("B", "C", 19, 34), ("C", "D", 6, 45)
+    )
+    info = net.detail("A", 2)
+    assert info["timelineTotal"] == 3
+    assert [(t["src"], t["dst"], t["amount"]) for t in info["timeline"]] == [
+        ("A", "B", 1900),
+        ("A", "B", 1200),
+        ("B", "C", 1900),
+    ]
+    assert info["edges"][0]["amount"] == 3100
+
+
+def test_replay_caps_only_the_displayed_sequence():
+    net = build(*[("M", "N", 1, i) for i in range(560)])
+    info = net.detail("M", 1)
+    assert info["timelineTotal"] == 560
+    assert len(info["timeline"]) == 500
+    assert info["timeline"][0]["time"] == 60
+    assert info["edges"][0]["amount"] == 56000
+
+
+def test_distant_links_are_real_and_within_one_community():
+    links = demo.context_links()
+    assert 0 < len(links) <= 28 * 48 * 3
+    for a, b in links:
+        assert demo.graph.has_edge(a, b)
+        assert demo.membership[a] == demo.membership[b]
+
+
+def test_delay_rescores_a_copy_and_keeps_the_base_batch():
+    with TestClient(app) as client:
+        before = client.get("/api/demo/account?id=ACC-1042").json()
+        path = "/api/demo/delay?transaction=TX-012008"
+        for minutes in [0, 1441]:
+            assert client.post(f"{path}&minutes={minutes}").status_code == 422
+        assert (
+            client.post("/api/demo/delay?transaction=missing&minutes=5").status_code
+            == 404
+        )
+        result = client.post(f"{path}&minutes=60")
+        assert result.status_code == 200
+        changed = result.json()
+        assert changed["cycles"] == 7
+        selected = next(a for a in changed["accounts"] if a["id"] == "ACC-1042")
+        assert selected["risk"] == 57 and "Circular flow" not in selected["signals"]
+        key = changed["key"]
+        after = client.get(f"/api/{key}/account?id=ACC-1042").json()
+
+        def timestamps(detail):
+            return {t["id"]: t["time"] for t in detail["timeline"]}
+
+        times = timestamps(before)
+        times["TX-012008"] += 3600
+        assert timestamps(after) == times
+        assert before == client.get("/api/demo/account?id=ACC-1042").json()
+        assert (
+            client.post(f"/api/{key}/delay?transaction=TX-012008&minutes=5").status_code
+            == 409
+        )
+
+
+def test_delay_does_not_shuffle_unrelated_communities_or_scores():
+    # Reordering the very first event changes the first-seen order of the accounts.
+    # Holding the fitted model fixed should leave every disconnected pair alone.
+    rows = [f"T{i},A{i},B{i},{i + 1},2026-01-01T00:{i:02d}:00Z" for i in range(48)]
+    with TestClient(app) as client:
+        payload = "\n".join([",".join(HEADER), *rows])
+        original = client.post("/api/analyze", content=payload).json()
+        changed = client.post(
+            "/api/" + original["key"] + "/delay?transaction=T0&minutes=120"
+        ).json()
+        assert original["accounts"] == changed["accounts"]
+        assert changed["end"] > original["end"]

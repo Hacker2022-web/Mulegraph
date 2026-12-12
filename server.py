@@ -2,7 +2,9 @@
 
 import csv
 import hashlib
+from dataclasses import replace
 from io import StringIO
+from operator import attrgetter
 from pathlib import Path
 from threading import Lock
 
@@ -16,11 +18,12 @@ from generate import DATA
 app = FastAPI(title="MuleGraph")
 demo = Network(parse((DATA / "transactions.csv").read_bytes()))
 uploaded = {}
+scenario = {}
 busy = Lock()
 
 
 def batch(key):
-    network = demo if key == "demo" else uploaded.get(key)
+    network = demo if key == "demo" else uploaded.get(key) or scenario.get(key)
     if network is None:
         raise HTTPException(
             404, "Batch expired. Reimport the CSV or switch to the demo."
@@ -44,6 +47,7 @@ def analyze(payload):
     except (ValueError, csv.Error) as exc:
         raise HTTPException(422, str(exc)) from exc
     key = hashlib.sha256(payload).hexdigest()
+    scenario.clear()
     uploaded.clear()
     uploaded[key] = network
     return {"key": key, **network.summary()}
@@ -60,6 +64,35 @@ async def upload(request: Request):
                 raise HTTPException(413, "CSV exceeds 20 MB.")
             data.extend(chunk)
         return await run_in_threadpool(analyze, bytes(data))
+    finally:
+        busy.release()
+
+
+@app.post("/api/{key}/delay")
+def delay(key: str, transaction: str, minutes: int = Query(ge=1, le=1440)):
+    """Rescore a copy. One hypothetical batch can be active at a time."""
+    if not busy.acquire(blocking=False):
+        raise HTTPException(409, "An analysis is running. Retry after it finishes.")
+    try:
+        if key in scenario:
+            raise HTTPException(
+                409, "Restore the original batch before changing it again."
+            )
+        baseline = batch(key)
+        rows = list(baseline.rows)
+        for i, t in enumerate(rows):
+            if t.id == transaction:
+                rows[i] = replace(t, time=t.time + minutes * 60)
+                break
+        else:
+            raise HTTPException(404, "Unknown transaction.")
+        simulation = Network(
+            sorted(rows, key=attrgetter("time", "id")), timing_baseline=baseline
+        )
+        identifier = f"delay-{key}-{transaction}-{minutes}"
+        scenario.clear()
+        scenario[identifier] = simulation
+        return {"key": identifier, **simulation.summary()}
     finally:
         busy.release()
 

@@ -78,11 +78,15 @@ def parse(payload):
 
 
 class Network:
-    def __init__(self, rows):
+    def __init__(self, rows, *, timing_baseline=None):
         self.rows = rows
         self.events = defaultdict(list)
         self.out = defaultdict(list)
-        self.graph = nx.Graph()
+        # A timing-only experiment keeps the same counterparties and values.
+        # Reuse the projection, communities and fitted forest so a different
+        # row order cannot change the scores of unrelated accounts.
+        self.graph = timing_baseline.graph if timing_baseline else nx.Graph()
+        self.detector = timing_baseline.detector if timing_baseline else None
         self.signals = defaultdict(dict)
         self.cycles = []
         self.cycle_days = Counter()
@@ -92,11 +96,17 @@ class Network:
             self.out[tx.src].append(tx)
             self.events[tx.src].append(tx)
             self.events[tx.dst].append(tx)
+            if timing_baseline:
+                continue
             g = self.graph
             if not g.has_edge(tx.src, tx.dst):
                 g.add_edge(tx.src, tx.dst, weight=0)
             g[tx.src][tx.dst]["weight"] += tx.amount
-        self.communities = nx.community.louvain_communities(self.graph, seed=17)
+        self.communities = (
+            timing_baseline.communities
+            if timing_baseline
+            else nx.community.louvain_communities(self.graph, seed=17)
+        )
         self.membership = {
             a: i for i, group in enumerate(self.communities, 1) for a in group
         }
@@ -208,10 +218,13 @@ class Network:
             )
         self.anomaly = dict.fromkeys(self.events, 0)
         if len(features) >= 32:
-            model = IsolationForest(n_estimators=80, random_state=17).fit(features)
+            if self.detector is None:
+                self.detector = IsolationForest(n_estimators=80, random_state=17).fit(
+                    features
+                )
             self.anomaly = {
                 a: min(10, max(0, round(-float(s) * 50)))
-                for a, s in zip(self.events, model.decision_function(features))
+                for a, s in zip(self.events, self.detector.decision_function(features))
             }
         base = {
             a: min(100, self.anomaly[a] + sum(POINTS[k] for k in self.signals[a]))
@@ -236,6 +249,19 @@ class Network:
                     max(parts, key=parts.get),
                 )
             self.risk = {a: base[a] + self.inherited.get(a, (0, None))[0] for a in base}
+
+    def context_links(self):
+        """A small, reproducible sample of actual links for the distant clusters."""
+        links = []
+        for group in sorted(self.communities, key=len, reverse=True)[:28]:
+            members = set(sorted(group)[:48])
+            for a in sorted(members):
+                neighbors = (b for b in self.graph[a] if b in members and a < b)
+                for b in sorted(neighbors, key=lambda b: -self.graph[a][b]["weight"])[
+                    :3
+                ]:
+                    links.append((a, b))
+        return links
 
     def summary(self):
         accounts = []
@@ -262,6 +288,7 @@ class Network:
         series = [[len(a), n, len(f), c] for a, n, f, c in days.values()]
         return {
             "accounts": accounts,
+            "context": self.context_links(),
             "cycles": sum(self.cycle_days.values()),
             "paths": [[asdict(e) for e in path] for path in self.cycles],
             "count": len(self.rows),
@@ -292,10 +319,13 @@ class Network:
                     nxt.append(b)
             frontier = nxt
         edges = defaultdict(int)
+        timeline = []
         for b in shown:
             for t in self.out[b]:
                 if t.dst in shown:
                     edges[b, t.dst] += t.amount
+                    timeline.append(t)
+        timeline.sort(key=attrgetter("time", "id"))
         signals = [
             {
                 "name": k,
@@ -308,6 +338,8 @@ class Network:
         signals.sort(key=lambda s: -s["points"])
         return {
             "id": a,
+            "timeline": [asdict(t) for t in timeline[-500:]],
+            "timelineTotal": len(timeline),
             "depth": shown,
             "edges": [{"src": x, "dst": y, "amount": v} for (x, y), v in edges.items()],
             "truncated": truncated,

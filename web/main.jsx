@@ -1,543 +1,344 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  Network,
-  Users,
-  Boxes,
-  ClipboardCheck,
-  CircleHelp,
   Upload,
-  Download,
-  CalendarDays,
   Database,
-  ArrowLeftRight,
-  ShieldAlert,
-  Repeat2,
-  ChevronRight,
-  UserRound,
-  Search,
-  ChevronLeft,
-  ArrowDown,
-  Info,
-  FileSpreadsheet,
-  ArrowRight,
-  Check,
+  CalendarDays,
   ChevronDown,
-  ListFilter,
-  ArrowUp,
-  FolderOpen,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpRight,
+  ArrowDownLeft,
+  ArrowRight,
+  Info,
+  Check,
+  Copy,
+  ScanLine,
+  Play,
+  FileDown,
+  CircleHelp,
+  Search,
+  History,
+  ClipboardPenLine,
+  Box,
+  CircleAlert,
 } from 'lucide-react'
-import '@fontsource-variable/inter'
+import '@fontsource-variable/geist'
+import '@fontsource/ibm-plex-mono/latin-500.css'
+import './palette.css'
 import './style.css'
 import Graph from './Graph'
 import {
   api,
-  tier,
-  moment,
-  number,
-  money,
-  shortDate,
   groupName,
+  moment,
+  money,
+  number,
+  shortDate,
+  tier,
   signals,
   Modal,
   saveFile,
 } from './common'
-
-function Metrics({ data, open }) {
-  const { accounts, series } = data
-  const cards = [
-    [Users, 'Total accounts', accounts.length, 'purple', '#6557ef'],
-    [ArrowLeftRight, 'Transactions', data.count, 'blue', '#347fec'],
-    [
-      ShieldAlert,
-      'Flagged accounts',
-      accounts.filter((a) => a.risk >= 40).length,
-      'red',
-      '#f04c61',
-    ],
-    [Repeat2, 'Circular paths', data.cycles, 'orange', '#f49920'],
-  ]
-  return (
-    <div className="metrics">
-      {cards.map(([Icon, title, value, tone, color], i) => {
-        const samples = series.slice(-30).map((day) => day[i])
-        const min = Math.min(...samples),
-          delta = Math.max(...samples) - min || 1
-        const path = samples.map((v, j) => [
-          (j / Math.max(1, samples.length - 1)) * 110,
-          33 - (28 * (v - min)) / delta,
-        ])
-        const d = path.slice(1).reduce((line, [x, y], j) => {
-          const [px, py] = path[j]
-          return line + ` C${(x + px) / 2},${py} ${(x + px) / 2},${y} ${x},${y}`
-        }, 'M' + path[0])
-        return (
-          <div className="card metric" key={title}>
-            <div className={'tile ' + tone}>
-              <Icon />
-            </div>
-            <div>
-              {i === 3 && value > 0 ? (
-                <button className="pathLink" onClick={() => open('paths')}>
-                  <span>{title}</span>
-                  <ChevronRight />
-                </button>
-              ) : (
-                <span>{title}</span>
-              )}
-              <strong>{number(value)}</strong>
-            </div>
-            {path.length > 1 && (
-              <svg viewBox="0 0 112 42" className="spark">
-                <title>
-                  Daily {title.toLowerCase()} · last {path.length} active UTC
-                  days · {samples.join(', ')}
-                </title>
-                <defs>
-                  <linearGradient id={tone} x1="0" y1="0" x2="0" y2="1">
-                    <stop stopColor={color} stopOpacity=".21" />
-                    <stop offset="1" stopColor={color} stopOpacity=".01" />
-                  </linearGradient>
-                </defs>
-                <path d={d + ' L110 42L0 42Z'} fill={`url(#${tone})`} />
-                <path d={d} stroke={color} strokeWidth="2" fill="none" />
-              </svg>
-            )}
-          </div>
-        )
-      })}
-    </div>
-  )
-}
+import { Directory, Review, Evidence, Import } from './Records'
 
 function hint(s) {
   const secs = s.path.at(-1).time - s.path[0].time
   const time = secs % 60 ? secs + ' sec' : secs / 60 + ' min'
   if (s.name === 'Circular flow') return s.count + ' transfers in ' + time
-  if (s.name === 'Rapid movement')
-    return money(s.path[1].amount) + ' sent on in ' + time
-  if (s.name === 'Layering')
-    return s.count + ' hops across ' + (s.count + 1) + ' accounts'
+  if (s.name === 'Rapid movement') return money(s.path[1].amount) + ' sent on in ' + time
+  if (s.name === 'Layering') return s.count + ' hops across ' + (s.count + 1) + ' accounts'
   return 'Multiple senders within 30 min'
 }
 
-function Risk({ a }) {
+function Inspector({ a, detail, open, review, group, select, flagged, scenario, exportCase }) {
+  const [copied, setCopied] = useState(false)
+  const index = flagged.findIndex((row) => row.id === a.id)
+  function next(n) {
+    select(flagged[index < 0 ? 0 : (index + n + flagged.length) % flagged.length].id)
+  }
+  async function copyId() {
+    try {
+      await navigator.clipboard.writeText(a.id)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1200)
+    } catch {
+      open('copy')
+    }
+  }
   return (
-    <span className={'badge ' + tier(a)}>
-      <i />
-      {tier(a)} risk
-    </span>
-  )
-}
-function Inspector({ a, detail, open, review, group }) {
-  return (
-    <aside className="card inspector">
-      <div className="identity">
-        <div className={'tile ' + tier(a)}>
-          <UserRound />
-        </div>
-        <div>
-          <h2>{a.id}</h2>
-          <button className="link" onClick={() => group(a.group)}>
-            {groupName(a.group)} <ChevronRight />
-          </button>
-        </div>
-        <Risk a={a} />
-      </div>
-      <button className="score" onClick={() => open('score')}>
-        <div>
-          <span>
-            Risk score <Info size={14} />
-          </span>
-          <b className={tier(a)}>
-            {a.risk}
-            <small> / 100</small>
-          </b>
-        </div>
-        <div className="track">
-          <div className={tier(a)} style={{ width: a.risk + '%' }} />
-        </div>
-      </button>
-      <div className="stats">
-        <div>
-          <span>Inflow</span>
-          <b>{money(a.volume - detail.sent)}</b>
-        </div>
-        <div>
-          <span>Outflow</span>
-          <b>{money(detail.sent)}</b>
-        </div>
-        <div>
-          <span>Transfers</span>
-          <b>{a.count}</b>
-        </div>
-      </div>
-      <h3>
-        Risk signals <small>{detail.signals.length}</small>
-      </h3>
-      <div className="signalList">
-        {detail.signals.map((s) => {
-          const [Icon, title, color] = signals[s.name]
-          return (
-            <button key={s.name} className="signal" onClick={() => open(s)}>
-              <div className={'tile ' + color}>
-                <Icon />
-              </div>
-              <div>
-                <b>{title}</b>
-                <span>{hint(s)}</span>
-              </div>
+    <aside className="inspector">
+      <div className="inspector-head spread">
+        <h2>
+          <ScanLine />
+          Account inspector
+        </h2>
+        {flagged.length > 1 && (
+          <div className="row">
+            <button
+              className="icon"
+              title="Previous flagged account"
+              aria-label="Previous flagged account"
+              onClick={() => next(-1)}
+            >
+              <ChevronLeft />
+            </button>
+            <button
+              className="icon"
+              title="Next flagged account"
+              aria-label="Next flagged account"
+              onClick={() => next(1)}
+            >
               <ChevronRight />
             </button>
-          )
-        })}
-        {!detail.signals.length && (
-          <p>
-            No direct pattern matched. Select the score to inspect anomaly and
-            network contributions.
-          </p>
+          </div>
         )}
       </div>
-      <button className="primary review" onClick={() => open('review')}>
-        {review ? <Check /> : <FolderOpen />}
-        {review ? 'View review' : 'Review account'}
-        <ArrowRight />
-      </button>
+      <div className="case-body">
+        <div className="identity">
+          <div className="row">
+            <h2>{a.id}</h2>
+            <button
+              className="icon"
+              onClick={copyId}
+              title="Copy account ID"
+              aria-label="Copy account ID"
+            >
+              {copied ? <Check /> : <Copy />}
+            </button>
+          </div>
+          <button className="link" onClick={() => group(a.group)}>
+            {groupName(a.group)} <ArrowUpRight />
+          </button>
+        </div>
+        <button className={'score ' + tier(a)} onClick={() => open('score')}>
+          <div className="spread">
+            <span className="risk-label">
+              Risk score <Info />
+            </span>
+            <span className="badge">
+              <i />
+              {tier(a)} risk
+            </span>
+          </div>
+          <div className="score-line">
+            <strong>
+              {a.risk}
+              <small>/100</small>
+            </strong>
+            <div className="track">
+              <div style={{ width: a.risk + '%' }} />
+            </div>
+          </div>
+          {scenario && (
+            <span className="compare">
+              Original score {scenario.base[a.id].risk} → Simulated {a.risk}
+            </span>
+          )}
+        </button>
+        <div className="stats">
+          <div>
+            <span>
+              <ArrowDownLeft />
+              Inflow
+            </span>
+            <b>{money(a.volume - detail.sent)}</b>
+          </div>
+          <div>
+            <span>
+              <ArrowUpRight />
+              Outflow
+            </span>
+            <b>{money(detail.sent)}</b>
+          </div>
+        </div>
+        <div className="section-heading spread">
+          <h3>Risk signals</h3>
+          <span className="mono">{String(detail.signals.length).padStart(2, '0')}</span>
+        </div>
+        <div className="signalList">
+          {detail.signals.map((s) => {
+            const [Icon, title] = signals[s.name]
+            return (
+              <button key={s.name} className="signal" onClick={() => open(s)}>
+                <Icon />
+                <div>
+                  <b>{title}</b>
+                  <small>{hint(s)}</small>
+                </div>
+                <ChevronRight />
+              </button>
+            )
+          })}
+          {!detail.signals.length && (
+            <p>
+              No matching transfer patterns. Open the risk score for model and association points.
+            </p>
+          )}
+        </div>
+        <button className="history spread" onClick={() => open('ledger')}>
+          <span>
+            <History />
+            Transfer history
+          </span>
+          <span>
+            {number(a.count)}
+            <ChevronRight />
+          </span>
+        </button>
+      </div>
+      <div className="case-actions">
+        <button className="primary review" onClick={() => open('review')}>
+          {review ? <Check /> : <ClipboardPenLine />}
+          {review ? 'View review' : 'Review account'}
+        </button>
+        <button
+          className="bordered"
+          title="Export case"
+          aria-label="Export case"
+          onClick={exportCase}
+        >
+          <FileDown />
+        </button>
+      </div>
     </aside>
   )
 }
 
-function Directory({ items, select, title, reviews, communities = false }) {
-  const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState('')
-  const [page, setPage] = useState(0)
-  const [sort, setSort] = useState(['risk', -1])
-  const filtered = items.filter(
-    (a) =>
-      a.id.toLowerCase().includes(query.toLowerCase()) &&
-      (!filter || filter === tier(a)),
-  )
-  const [key, dir] = sort
-  filtered.sort(
-    (a, b) => dir * (key === 'id' ? a.id.localeCompare(b.id) : a[key] - b[key]),
-  )
-  const part = filtered.slice(page * 10, page * 10 + 10)
-  const fields = communities
-    ? [
-        ['id', 'Community'],
-        ['count', 'Accounts'],
-        ['flagged', 'Flagged'],
-        ['risk', 'Peak risk'],
-        ['top', 'Top account'],
-      ]
-    : [
-        ['id', 'Account ID'],
-        ['risk', 'Risk score'],
-        ['signals', 'Risk signals'],
-        ['group', 'Community'],
-        ['count', 'Transfers'],
-        ['volume', 'Total volume'],
-        ['review', 'Review'],
-      ]
-  return (
-    <div className="card directory">
-      <header>
-        <h2>
-          {title} <small>{number(filtered.length)}</small>
-        </h2>
-        <div className="row">
-          <label className="search">
-            <Search />
-            <input
-              aria-label={'Search ' + title}
-              placeholder={
-                communities ? 'Search communities' : 'Search accounts'
-              }
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value)
-                setPage(0)
-              }}
-            />
-          </label>
-          <div className="dropdown">
-            <ListFilter />
-            <select
-              aria-label="Filter by risk"
-              value={filter}
-              onChange={(e) => {
-                setFilter(e.target.value)
-                setPage(0)
-              }}
-            >
-              <option value="">All risk levels</option>
-              {['High', 'Medium', 'Low'].map((t) => (
-                <option key={t} value={t}>
-                  {t} risk
-                </option>
-              ))}
-            </select>
-            <ChevronDown />
-          </div>
-        </div>
-      </header>
-      <div className="scroll">
-        <table>
-          <thead>
-            <tr>
-              {fields.map(([k, label]) => (
-                <th key={k}>
-                  {['signals', 'review', 'top'].includes(k) ? (
-                    label
-                  ) : (
-                    <button
-                      onClick={() => {
-                        setPage(0)
-                        setSort([k, k === key ? -dir : -1])
-                      }}
-                    >
-                      {label}
-                      {key === k && (dir < 0 ? <ArrowDown /> : <ArrowUp />)}
-                    </button>
-                  )}
-                </th>
-              ))}
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {part.map((a) => (
-              <tr key={a.id} onClick={() => select(a.id)}>
-                <td>
-                  <button className="textbtn">{a.id}</button>
-                </td>
-                {communities ? (
-                  <>
-                    <td>{a.count}</td>
-                    <td>{a.flagged}</td>
-                    <td>
-                      <b className={tier(a)}>{a.risk}</b>
-                    </td>
-                    <td>{a.top}</td>
-                  </>
-                ) : (
-                  <>
-                    <td>
-                      <b className={tier(a)}>{a.risk}</b> <Risk a={a} />
-                    </td>
-                    <td>{a.signals.length ? a.signals.join(' · ') : '—'}</td>
-                    <td>{groupName(a.group)}</td>
-                    <td>{number(a.count)}</td>
-                    <td>{money(a.volume)}</td>
-                    <td>
-                      {(Object.hasOwn(reviews, a.id) &&
-                        reviews[a.id]?.status) ||
-                        'Unreviewed'}
-                    </td>
-                  </>
-                )}
-                <td>
-                  <ChevronRight size={16} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {!part.length && (
-        <p className="empty">
-          No matching {communities ? 'communities' : 'accounts'}.
-        </p>
-      )}
-      <footer>
-        <span>
-          {part.length ? page * 10 + 1 : 0}–{page * 10 + part.length} of{' '}
-          {number(filtered.length)}
-        </span>
-        <div className="row">
-          <button
-            className="bordered icon"
-            aria-label="Previous page"
-            disabled={!page}
-            onClick={() => setPage(page - 1)}
-          >
-            <ChevronLeft />
-          </button>
-          <button
-            className="bordered icon"
-            aria-label="Next page"
-            disabled={(page + 1) * 10 >= filtered.length}
-            onClick={() => setPage(page + 1)}
-          >
-            <ChevronRight />
-          </button>
-        </div>
-      </footer>
-    </div>
-  )
-}
-
-function Evidence({ events, select }) {
-  return (
-    <div className="scroll">
-      <table className="events">
-        <thead>
-          <tr>
-            <th>Transfer · UTC</th>
-            <th>From</th>
-            <th>To</th>
-            <th>Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          {events.map((t) => (
-            <tr key={t.id}>
-              <td>
-                {t.id}
-                <span>{moment(t.time)}</span>
-              </td>
-              {[t.src, t.dst].map((n) => (
-                <td key={n}>
-                  <button className="textbtn" onClick={() => select(n)}>
-                    {n}
-                  </button>
-                </td>
-              ))}
-              <td>{money(t.amount)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-function Review({ save, review, detail, select, batch, account }) {
-  return (
-    <>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          save(Object.fromEntries(new FormData(e.target)))
-        }}
-      >
-        <label>
-          Disposition
-          <select
-            name="status"
-            defaultValue={review?.status || 'Investigating'}
-          >
-            {['Investigating', 'Escalated', 'Cleared'].map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Analyst notes
-          <textarea
-            maxLength={3000}
-            name="notes"
-            placeholder="Record evidence or a plausible explanation…"
-            defaultValue={review?.notes}
-          />
-        </label>
-        <div className="spread">
-          <span>Saved in this browser only</span>
-          <button className="primary">
-            <Check />
-            Save review
-          </button>
-        </div>
-      </form>
-      <div className="spread">
-        <h3>
-          Latest transfers ({detail.events.length} of {account.count})
-        </h3>
-        <a
-          href={
-            '/api/' + batch + '/history?id=' + encodeURIComponent(account.id)
-          }
-          download={account.id + '.csv'}
-        >
-          Download all CSV
-        </a>
-      </div>
-      <Evidence events={detail.events} select={select} />
-    </>
-  )
-}
-
-function Import({ load, reset }) {
-  const [busy, setBusy] = useState(false)
+function Delay({ tx, current, data, run }) {
+  const [minutes, setMinutes] = useState(60)
   const [error, setError] = useState('')
-  async function submit(e) {
+  const [busy, setBusy] = useState(false)
+  async function simulate(e) {
     e.preventDefault()
-    const file = e.target.elements.csv.files[0]
     setBusy(true)
     try {
-      load(await api('analyze', { method: 'POST', body: file }), file.name)
+      const result = await api(
+        data.key + '/delay?' + new URLSearchParams({ transaction: tx.id, minutes }),
+        { method: 'POST' },
+      )
+      run(result, tx, Number(minutes))
     } catch (err) {
       setError(err.message)
       setBusy(false)
     }
   }
   return (
-    <form onSubmit={submit}>
-      <p>
-        Use synthetic or de-identified INR transfers. The local server keeps one
-        imported batch in memory. Importing another replaces it.
-      </p>
-      <a href="/api/sample.csv" download="transactions.csv">
-        <FileSpreadsheet size={17} /> Download sample CSV
-      </a>
-      <pre>
-        transaction_id,source,target,amount,timestamp
-        <br />
-        TX-1,A,B,9800,2026-11-01T10:00:00Z
-      </pre>
+    <form onSubmit={simulate}>
+      <p>Delay one transfer and recompute the graph. The original batch stays unchanged.</p>
+      <div className="spread">
+        <span className="mono">{tx.id}</span>
+        <b>{money(tx.amount)}</b>
+      </div>
+      <div className="row mono route">
+        {tx.src} <ArrowRight />
+        {tx.dst}
+      </div>
       <label>
-        CSV file · 100,000 rows or 20 MB maximum
-        <input required type="file" name="csv" accept=".csv,text/csv" />
+        Delay in minutes
+        <input
+          name="minutes"
+          type="number"
+          min={1}
+          max={1440}
+          required
+          value={minutes}
+          onChange={(e) => setMinutes(e.target.value)}
+        />
       </label>
+      <div className="row choices">
+        {[5, 15, 30, 60, 120].map((m) => (
+          <button type="button" key={m} aria-pressed={+minutes === m} onClick={() => setMinutes(m)}>
+            +{m}m
+          </button>
+        ))}
+      </div>
+      <p className="spread">
+        Recorded <span>{moment(tx.time)} UTC</span>
+      </p>
+      <p className="spread">
+        Simulated{' '}
+        <span>
+          {Number(minutes) > 0 && Number(minutes) <= 1440
+            ? moment(tx.time + Number(minutes) * 60) + ' UTC'
+            : '—'}
+        </span>
+      </p>
       {error && (
-        <p className="error" role="alert">
+        <p role="alert" className="error">
           {error}
         </p>
       )}
       <div className="spread">
-        <button
-          type="button"
-          className="textbtn"
-          disabled={busy}
-          onClick={reset}
-        >
-          Restore demo
-        </button>
-        <button disabled={busy} className="primary">
-          {busy ? 'Analyzing…' : 'Analyze CSV'}
+        <span>
+          {current.id} · {current.risk}/100
+        </span>
+        <button className="primary" disabled={busy}>
+          {busy ? 'Recomputing…' : 'Run simulation'}
+          <ArrowRight />
         </button>
       </div>
     </form>
   )
 }
-const tabs = [
-  ['Investigation', Network],
-  ['Accounts', Users],
-  ['Communities', Boxes],
-  ['Reviews', ClipboardCheck],
-]
+
+function AccountSearch({ items, select }) {
+  const [query, setQuery] = useState('')
+  const results = items
+    .filter((a) => a.id.toLowerCase().includes(query.toLowerCase().trim()))
+    .slice(0, 8)
+  return (
+    <>
+      <label className="search quick">
+        <Search />
+        <input
+          autoFocus
+          aria-label="Find account by ID"
+          placeholder="Search by account ID"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && results.length) select(results[0].id)
+          }}
+        />
+      </label>
+      {!results.length && <p>No matching accounts.</p>}
+      {results.map((a) => (
+        <button key={a.id} className="result spread" onClick={() => select(a.id)}>
+          <span className="mono">{a.id}</span>
+          <span className={'badge ' + tier(a)}>
+            <i />
+            {tier(a)} risk · {a.risk}
+          </span>
+        </button>
+      ))}
+    </>
+  )
+}
+
+const tabs = ['Simulator', 'Accounts', 'Communities', 'Reviews']
 function App() {
-  const [data, setData] = useState(null),
-    [current, setCurrent] = useState(null)
-  const [detail, setDetail] = useState(null),
-    [hops, setHops] = useState(2)
-  const [tab, setTab] = useState(0),
-    [community, setCommunity] = useState(0)
-  const [modal, open] = useState(null),
-    [reviews, setReviews] = useState({})
+  const [data, setData] = useState(null)
+  const [current, setCurrent] = useState(null)
+  const [detail, setDetail] = useState(null)
+  const [hops, setHops] = useState(2)
+  const [tab, setTab] = useState(0)
+  const [filter, setFilter] = useState(null)
+  const [modal, open] = useState(null)
+  const [reviews, setReviews] = useState({})
   const [error, setError] = useState('')
-  function go(n, c = 0) {
-    setTab(n)
-    setCommunity(c)
+  const [scenario, setScenario] = useState(null)
+  const [isolated, setIsolated] = useState(null)
+  const [full, setFull] = useState(false)
+  const [mode, setMode] = useState('space')
+  const [showContext, setContext] = useState(true)
+  const [showIds, setIds] = useState(true)
+
+  function go(tab, filter = null) {
+    setTab(tab)
+    setFull(false)
+    setFilter(filter)
+    setIsolated(null)
     open(null)
     window.scrollTo(0, 0)
   }
@@ -545,13 +346,15 @@ function App() {
     setCurrent(id)
     go(0)
   }
-  function load(result, name) {
+  function load(result, name, selected, depth = 2) {
     const key = result.key || 'demo'
     setReviews(JSON.parse(localStorage.getItem('mg-' + key) || '{}'))
     setError('')
     setData({ ...result, name, key })
-    setHops(2)
-    select(key === 'demo' ? 'ACC-1042' : result.accounts[0].id)
+    setHops(depth)
+    setScenario(null)
+    setDetail(null)
+    select(selected || (key === 'demo' ? 'ACC-1042' : result.accounts[0].id))
   }
   function demo() {
     api('demo')
@@ -563,9 +366,7 @@ function App() {
     if (!data) return
     let ignore = false
     setDetail(null)
-    api(
-      data.key + '/account?id=' + encodeURIComponent(current) + '&hops=' + hops,
-    )
+    api(data.key + '/account?id=' + encodeURIComponent(current) + '&hops=' + hops)
       .then((d) => {
         if (!ignore) setDetail(d)
       })
@@ -576,10 +377,25 @@ function App() {
       ignore = true
     }
   }, [data, current, hops])
+  useEffect(() => {
+    function shortcut(e) {
+      if (
+        e.key === '/' &&
+        !document.querySelector('dialog[open]') &&
+        !e.target.closest('input,select,textarea')
+      ) {
+        e.preventDefault()
+        open('find')
+      }
+    }
+    document.addEventListener('keydown', shortcut)
+    return () => document.removeEventListener('keydown', shortcut)
+  }, [])
   const accounts = useMemo(
     () => Object.fromEntries((data?.accounts || []).map((a) => [a.id, a])),
     [data],
   )
+  const flagged = useMemo(() => data?.accounts.filter((a) => a.risk >= 40) || [], [data])
   const groups = useMemo(() => {
     const map = {}
     for (const a of data?.accounts || []) {
@@ -596,15 +412,37 @@ function App() {
     }
     return Object.values(map)
   }, [data])
-  if (!data) return <main>{error || 'Loading transaction network…'}</main>
+  function reset() {
+    load(scenario.original, data.name, current, hops)
+  }
+  if (!data) return <div className="loading">{error || 'Loading network…'}</div>
   const a = accounts[current],
-    ready = detail?.id === a.id,
-    close = () => open(null)
+    ready = detail?.id === current
+  const review = Object.hasOwn(reviews, current) ? reviews[current] : null
+  const close = () => open(null)
+  function replay(s) {
+    if (!s.path.some((t) => t.src === current || t.dst === current)) setCurrent(s.path[0].src)
+    setIsolated(s)
+    close()
+    window.scrollTo(0, 0)
+  }
+  function run(result, payment, minutes) {
+    load(result, data.name, current, hops)
+    const changed = result.accounts.filter((row) => accounts[row.id].risk !== row.risk)
+    const change = (row) => Math.abs(row.risk - accounts[row.id].risk)
+    changed.sort((a, b) => change(b) - change(a))
+    setScenario({
+      base: accounts,
+      payment,
+      transaction: payment.id,
+      minutes,
+      original: data,
+      anchor: detail,
+      changed,
+    })
+  }
   function save(review) {
-    const updated = {
-      ...reviews,
-      [current]: { ...review, updated: new Date().toISOString() },
-    }
+    const updated = { ...reviews, [current]: { ...review, updated: new Date().toISOString() } }
     try {
       localStorage.setItem('mg-' + data.key, JSON.stringify(updated))
       setReviews(updated)
@@ -615,19 +453,35 @@ function App() {
   }
   function exportCase() {
     saveFile(
-      current + '-case.json',
+      current + (scenario ? '-simulation' : '') + '-case.json',
       JSON.stringify(
         {
           dataset: data.name,
           batch: data.key,
           unit: 'INR paise',
           time: 'Unix seconds UTC',
+          simulation: scenario
+            ? {
+                originalBatch: scenario.original.key,
+                delayMinutes: scenario.minutes,
+                transaction: scenario.transaction,
+                originalTransfer: scenario.payment,
+                simulatedTime: scenario.payment.time + scenario.minutes * 60,
+                originalScore: scenario.base[current].risk,
+                scoreChanges: scenario.changed.map((row) => ({
+                  id: row.id,
+                  before: scenario.base[row.id].risk,
+                  after: row.risk,
+                })),
+              }
+            : null,
           account: a,
-          review: reviews[a.id],
+          review,
           hops,
           detail,
+          replay: isolated,
           notice:
-            'Prioritization only. Temporal paths do not prove identity of funds. Up to 100 recent account events and 100 events per example signal.',
+            'Prioritization only. Temporal paths do not prove identity of funds. Up to 100 recent account events, 500 local replay events and 100 events per example signal.',
         },
         null,
         2,
@@ -636,170 +490,288 @@ function App() {
   }
   const start = shortDate(data.start),
     end = shortDate(data.end)
+  const scope = filter === 'flagged' ? 'Flagged accounts' : filter ? groupName(filter) : null
+  const items =
+    tab === 2
+      ? groups
+      : tab === 3
+        ? data.accounts.filter((a) => Object.hasOwn(reviews, a.id))
+        : filter === 'flagged'
+          ? flagged
+          : filter
+            ? data.accounts.filter((a) => a.group === filter)
+            : data.accounts
   return (
     <>
-      <div className="top">
-        <nav>
-          <div className="brand">
-            <img src="/mark.svg" />
-            MuleGraph
-          </div>
-          <div className="tabs">
-            {tabs.map(([text, Icon], i) => (
-              <button
-                key={text}
-                className={tab === i ? 'active' : ''}
-                onClick={() => go(i)}
-              >
-                <Icon />
-                {text}
-              </button>
-            ))}
-          </div>
-          <div className="right">
-            <button className="batch" onClick={() => open('upload')}>
-              <i />
-              {data.key === 'demo' ? 'Synthetic demo' : 'Imported CSV'}
-              <ChevronDown size={14} />
+      <nav className="top">
+        <button className="brand" onClick={() => go(0)}>
+          <img src="/mark.svg" alt="" />
+          MuleGraph
+        </button>
+        <div className="tabs">
+          {tabs.map((label, i) => (
+            <button key={label} aria-current={tab === i ? 'page' : undefined} onClick={() => go(i)}>
+              {!i && <Box />}
+              {label}
             </button>
-            <button
-              aria-label="Help"
-              className="icon"
-              onClick={() => open('help')}
-            >
-              <CircleHelp />
-            </button>
-          </div>
-        </nav>
-      </div>
-      <main>
-        <div className="heading">
-          <div>
-            <h1>
-              {community
-                ? groupName(community)
-                : [
-                    'Network investigation',
-                    'Accounts',
-                    'Communities',
-                    'Account reviews',
-                  ][tab]}
-            </h1>
-            <div className="source">
-              <Database />
-              {data.name}
-              <em />
-              <CalendarDays />
-              {start === end ? end : start + ' – ' + end} UTC
+          ))}
+        </div>
+        <div className="right">
+          <button
+            className="source"
+            title={data.name + ' · ' + start + ' – ' + end + ' UTC'}
+            onClick={() => open('upload')}
+          >
+            <Database />
+            {data.key === 'demo' ? (
+              'Synthetic demo'
+            ) : scenario ? (
+              'Simulation'
+            ) : (
+              <span className="batch-name">
+                <span className="sr-only">Imported CSV</span>
+                {data.name}
+              </span>
+            )}
+            <ChevronDown />
+          </button>
+          <button className="bordered import" onClick={() => open('upload')}>
+            <Upload />
+            Import CSV
+          </button>
+          <button
+            aria-label="Help"
+            className="icon help"
+            title="Investigation guide"
+            onClick={() => open('help')}
+          >
+            <CircleHelp />
+          </button>
+        </div>
+      </nav>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {(data.dense > 0 || data.limited > 0) && (
+        <div className="warn" role="status">
+          <CircleAlert />
+          {!!data.dense &&
+            'Collector checks use up to 100 events per window on ' +
+              number(data.dense) +
+              ' busy accounts. '}
+          {!!data.limited &&
+            'Search limit reached for ' +
+              number(data.limited) +
+              ' transfers. Some paths may be missing.'}
+        </div>
+      )}
+      {!tab ? (
+        <main className="investigation">
+          {ready ? (
+            <>
+              <Graph
+                key={[
+                  data.key,
+                  a.id,
+                  hops,
+                  isolated?.name || 'all',
+                  isolated?.path.map((t) => t.id).join(':'),
+                ].join(':')}
+                {...{
+                  detail,
+                  accounts,
+                  select,
+                  hops,
+                  setHops,
+                  data,
+                  open,
+                  isolated,
+                  full,
+                  setFull,
+                  mode,
+                  setMode,
+                  showContext,
+                  setContext,
+                  showIds,
+                  setIds,
+                }}
+                modalOpen={!!modal}
+                scenario={scenario}
+                resetScenario={reset}
+                exit={() => setIsolated(null)}
+                find={() => open('find')}
+                onFlagged={() => go(1, 'flagged')}
+                openGroup={(g) => go(1, g)}
+              />
+              <Inspector
+                {...{ a, detail, open, review, select, flagged, scenario, exportCase }}
+                group={(g) => go(1, g)}
+              />
+            </>
+          ) : (
+            <div className="loading">{error || 'Building network…'}</div>
+          )}
+        </main>
+      ) : (
+        <main className="library">
+          <div className="spread library-title">
+            <div>
+              <h1>{scope || ['', 'Accounts', 'Communities', 'Account reviews'][tab]}</h1>
+              <div className="dataset">
+                <Database />
+                {data.name}
+                <CalendarDays />
+                {start === end ? end : start + ' – ' + end} UTC
+              </div>
             </div>
-          </div>
-          <div className="row">
-            {!tab && (
-              <button
-                className="bordered"
-                disabled={!ready}
-                onClick={exportCase}
-              >
-                <Download />
-                Export case
+            {scenario && (
+              <button className="bordered" onClick={reset}>
+                Restore original
               </button>
             )}
-            <button className="primary" onClick={() => open('upload')}>
-              <Upload />
-              Import CSV
-            </button>
           </div>
-        </div>
-        {error && <p className="error">{error}</p>}
-        {!!data.dense && (
-          <p className="warn">
-            Collector checks used the last 100 events per window for{' '}
-            {number(data.dense)} busy accounts.
-          </p>
-        )}
-        {!!data.limited && (
-          <p className="warn">
-            Search limit reached on {number(data.limited)} starting transfers.
-            Some paths may be missing.
-          </p>
-        )}
-        {!tab ? (
-          <>
-            <Metrics data={data} open={open} />
-            <div className="investigation">
-              {ready ? (
-                <>
-                  <Graph
-                    key={a.id + hops}
-                    {...{ detail, accounts, select, hops, setHops }}
-                  />
-                  <Inspector
-                    {...{ a, detail, open }}
-                    review={Object.hasOwn(reviews, current) && reviews[current]}
-                    group={(g) => go(1, g)}
-                  />
-                </>
-              ) : (
-                <p>Loading account…</p>
-              )}
-            </div>
-            <Directory
-              title="Flagged accounts"
-              items={data.accounts.filter((a) => a.risk >= 40)}
-              {...{ reviews, select }}
-            />
-          </>
-        ) : tab === 2 ? (
+          {filter && (
+            <button className="textbtn back" onClick={() => go(filter === 'flagged' ? 1 : 2)}>
+              <ChevronLeft /> All {filter === 'flagged' ? 'accounts' : 'communities'}
+            </button>
+          )}
           <Directory
-            key="groups"
-            title="Detected communities"
-            items={groups}
-            communities
-            select={(name) => go(1, groups.find((g) => g.id === name).group)}
-          />
-        ) : (
-          <>
-            {!!community && (
-              <button className="textbtn back" onClick={() => go(2)}>
-                <ChevronLeft /> All communities
-              </button>
-            )}
-            <Directory
-              key={tab + '-' + community}
-              title={
-                tab === 3
+            key={tab + '-' + filter}
+            title={
+              tab === 2
+                ? 'Detected communities'
+                : tab === 3
                   ? 'Reviewed accounts'
-                  : community
-                    ? 'Community members'
-                    : 'All accounts'
-              }
-              items={data.accounts.filter(
-                (a) =>
-                  (!community || a.group === community) &&
-                  (tab !== 3 || Object.hasOwn(reviews, a.id)),
+                  : filter === 'flagged'
+                    ? 'Review queue'
+                    : filter
+                      ? 'Community members'
+                      : 'All accounts'
+            }
+            items={items}
+            communities={tab === 2}
+            reviews={reviews}
+            select={tab === 2 ? (name) => go(1, groups.find((g) => g.id === name).group) : select}
+          />
+          <p className="footnote">
+            Risk scores prioritize human review. They do not establish wrongdoing.
+          </p>
+        </main>
+      )}
+      {modal === 'impact' && scenario && (
+        <Modal wide title="Simulation impact" close={close}>
+          <div className="row mono route impact-route">
+            <button
+              aria-label={'Inspect sender ' + scenario.payment.src}
+              onClick={() => select(scenario.payment.src)}
+            >
+              {scenario.payment.src}
+            </button>
+            <ArrowRight />
+            <button
+              aria-label={'Inspect recipient ' + scenario.payment.dst}
+              onClick={() => select(scenario.payment.dst)}
+            >
+              {scenario.payment.dst}
+            </button>
+            <b>{money(scenario.payment.amount)}</b>
+          </div>
+          <p>
+            {scenario.transaction} moved from {moment(scenario.payment.time)} to{' '}
+            {moment(scenario.payment.time + scenario.minutes * 60)} UTC. The simulation uses the
+            original communities and fitted anomaly model.
+          </p>
+          {ready && !detail.timeline.some((t) => t.id === scenario.transaction) && (
+            <p className="impact">
+              The delayed transfer is outside the current replay. Select its sender or recipient
+              above to inspect that account.
+            </p>
+          )}
+          {!!scenario.changed.length && (
+            <>
+              <div className="scroll">
+                <table className="changes">
+                  <thead>
+                    <tr>
+                      <th>Account</th>
+                      <th>Original</th>
+                      <th>Simulated</th>
+                      <th>Change</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {scenario.changed.slice(0, 100).map((row) => {
+                      const before = scenario.base[row.id],
+                        delta = row.risk - before.risk
+                      return (
+                        <tr key={row.id}>
+                          <td>
+                            <button className="textbtn" onClick={() => select(row.id)}>
+                              {row.id}
+                            </button>
+                          </td>
+                          <td>{before.risk}</td>
+                          <td>
+                            <b className={tier(row)}>{row.risk}</b>
+                          </td>
+                          <td>
+                            {delta > 0 ? '+' : ''}
+                            {delta}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {scenario.changed.length > 100 && (
+                <p>The 100 largest changes are shown. Export the case to get all changes.</p>
               )}
-              {...{ reviews, select }}
-            />
-          </>
-        )}
-        <div className="footnote">
-          Risk scores prioritize human review. They do not establish wrongdoing.
-        </div>
-      </main>
+            </>
+          )}
+          {!scenario.changed.length && <p>This delay leaves all risk scores unchanged.</p>}
+        </Modal>
+      )}
+      {modal === 'find' && (
+        <Modal title="Find account" close={close}>
+          <AccountSearch items={data.accounts} select={select} />
+        </Modal>
+      )}
+      {modal === 'copy' && (
+        <Modal title="Account ID" close={close}>
+          <p className="mono">{current}</p>
+        </Modal>
+      )}
+      {modal?.delay && (
+        <Modal title="Simulate a transfer delay" close={close}>
+          <Delay tx={modal.delay} current={a} data={data} run={run} />
+        </Modal>
+      )}
+      {modal?.transfer && (
+        <Modal wide title="Selected transfer" close={close}>
+          <Evidence events={[modal.transfer]} select={select} />
+        </Modal>
+      )}
       {modal === 'paths' && (
         <Modal wide title="Circular paths" close={close}>
           <p>
-            Showing {data.paths.length} of {number(data.cycles)} returns in time
-            order. Open a path to inspect its transfers. A return can also be a
-            refund.
+            Showing {data.paths.length} of {number(data.cycles)} returns in time order. Open a path
+            to inspect or replay it. A return can also be a refund.
           </p>
           {data.paths.map((path) => (
             <details key={path.map((t) => t.id).join(':')}>
               <summary>
-                {[path[0].src, ...path.map((t) => t.dst)].join(' → ')} ·{' '}
-                {money(path[0].amount)}
+                {[path[0].src, ...path.map((t) => t.dst)].join(' → ')} · {money(path[0].amount)}
               </summary>
               <Evidence events={path} select={select} />
+              <button
+                className="bordered replay"
+                onClick={() => replay({ name: 'Circular flow', path })}
+              >
+                <Play /> Replay path
+              </button>
             </details>
           ))}
         </Modal>
@@ -809,42 +781,80 @@ function App() {
           <Import load={load} reset={demo} />
         </Modal>
       )}
-      {modal === 'help' && (
-        <Modal title="Investigation guide" close={close}>
-          <p>
-            Select an account node or table row to explore it. Arrows show
-            aggregate value by direction. Change the hop count to expand the
-            neighborhood. Drag the canvas to pan.
-          </p>
-          <p>
-            Open a risk signal to trace individual transfers in UTC. Select the
-            risk score to inspect model and association points. Use Review
-            account to record a disposition or download the ledger.
-          </p>
-          <p>
-            Scores of 40–69 are medium risk and 70–100 are high. Charts cover up
-            to 30 active UTC days. Account charts count unique active accounts
-            per day. Flags use the full batch.
-          </p>
-          <p>
-            Each Louvain community groups accounts by transfer value. Community
-            membership adds no points. Imported data remains on the local server
-            until replaced or restarted. Reviews persist in this browser.
-          </p>
-        </Modal>
-      )}
       {modal === 'review' && ready && (
         <Modal wide title={'Review ' + a.id} close={close}>
-          <Review
-            {...{ detail, save, select }}
-            review={Object.hasOwn(reviews, a.id) && reviews[a.id]}
-            account={a}
-            batch={data.key}
-          />
+          {scenario && (
+            <p>Notes for this simulation are kept separately from the original review.</p>
+          )}
+          <Review {...{ detail, save, select, review }} account={a} batch={data.key} />
+        </Modal>
+      )}
+      {modal === 'ledger' && ready && (
+        <Modal wide title={'Transfer history · ' + a.id} close={close}>
+          <div className="spread">
+            <span>
+              Latest {detail.events.length} of {number(a.count)} transfers
+            </span>
+            <a
+              href={'/api/' + data.key + '/history?id=' + encodeURIComponent(a.id)}
+              download={a.id + '.csv'}
+            >
+              Download all CSV
+            </a>
+          </div>
+          <Evidence events={detail.events} select={select} />
+        </Modal>
+      )}
+      {modal === 'help' && (
+        <Modal title="Simulator guide" close={close}>
+          <p>
+            Drag to orbit, shift-drag to pan, and scroll or pinch to zoom. The arrow keys, +, − and
+            Home work with the graph focused. Press / to find any account.
+          </p>
+          <p>
+            Choose a node to inspect it. Arrows show the total sent in each direction. The glowing
+            marker follows the selected payment. Distant clusters show a sample of connections
+            within communities. Click a line to cue its next available transfer. Click a distant
+            node to open its community. Positions are a layout aid.
+          </p>
+          <p>
+            Play transfers in UTC order, one step per event. The bars show relative amounts. Time
+            gaps are compressed. Risk uses the entire batch. Open a risk signal to isolate and
+            replay its evidence.
+          </p>
+          <p>
+            Use What if to delay a transfer in a temporary copy and recalculate scores. Signed
+            numbers beside IDs show the change in risk points. Click the simulation summary to
+            compare affected accounts. Restore original returns to the unchanged batch.
+          </p>
+          <p>
+            Medium risk starts at 40 and high risk at 70. Scores assist human review and cannot
+            establish guilt. Community membership adds no points. Reviews stay in this browser.
+          </p>
+          <p>
+            {data.name} · {start} – {end} UTC
+          </p>
         </Modal>
       )}
       {modal === 'score' && ready && (
         <Modal title={'Risk score · ' + a.id} close={close}>
+          {scenario && (
+            <div className="impact">
+              <p>
+                Original score {scenario.base[a.id].risk} → Simulated {a.risk}
+              </p>
+              {scenario.base[a.id].signals
+                .filter((s) => !a.signals.includes(s))
+                .map((s) => (
+                  <p key={s}>{signals[s][1]} no longer detected.</p>
+                ))}
+              {a.signals
+                .filter((s) => !scenario.base[a.id].signals.includes(s))
+                .map((s) => (
+                  <p key={s}>{signals[s][1]} now detected.</p>
+                ))}
+            </div>
+          )}
           {detail.signals.map((s) => (
             <p className="spread" key={s.name}>
               {signals[s.name][1]}
@@ -861,16 +871,13 @@ function App() {
             Total, capped at 100 <b>{a.risk}</b>
           </h3>
           <p>
-            Isolation Forest compares activity, connections, value, balance of
-            flows and duration within this batch. It adds up to 10 points for
-            unusual profiles and runs from 32 accounts.
+            Isolation Forest compares activity, connections, value, balance of flows and duration
+            within this batch. It adds up to 10 points for unusual profiles and runs from 32
+            accounts.
           </p>
           <p>
-            Two rounds of value-weighted propagation add up to 18 points from
-            senders.{' '}
-            {detail.inherited[0] > 0
-              ? 'Largest contributor is ' + detail.inherited[1] + '. '
-              : ''}
+            Two rounds of value-weighted propagation add up to 18 points from senders.{' '}
+            {detail.inherited[0] > 0 ? 'Largest contributor is ' + detail.inherited[1] + '. ' : ''}
             This measures association across the batch. It does not trace funds.
           </p>
         </Modal>
@@ -885,6 +892,10 @@ function App() {
             Review the sequence below.
           </p>
           <Evidence events={modal.path} select={select} />
+          <button className="primary replay" onClick={() => replay(modal)}>
+            <Play />
+            Replay path
+          </button>
         </Modal>
       )}
     </>

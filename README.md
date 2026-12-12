@@ -1,6 +1,8 @@
 # MuleGraph
 
-**FT-04 · mute-ella** — Local investigation dashboard for directed transaction networks. Start with the highlighted account, follow transfers in time order and record an analyst decision. Every bundled account, transaction and label is synthetic.
+**FT-04 · mute-ella** · An interactive 3D simulator for investigating linked payments. Follow money through a network, change the timing of a transfer and see which accounts move up or down the review queue. Every bundled account, transfer and label is synthetic.
+
+[Watch the walkthrough](docs/simulator.mp4) · [Open the presentation](presentation/MuleGraph.pdf) · [Read the research](docs/research.md)
 
 ![Network investigation with a highlighted three-account loop](docs/dashboard.png)
 
@@ -15,13 +17,33 @@ npm start
 
 Open [the dashboard](http://127.0.0.1:8000) or [API explorer](http://127.0.0.1:8000/docs). The server binds to loopback. Stop with Ctrl+C. The demo needs no API keys or database. To use a different port, run `npm run build` followed by `uv run uvicorn server:app --host 127.0.0.1 --port 8080`.
 
-## Demo walkthrough
+## Try a case
 
-1. Start on **ACC-1042**, chosen for its multiple intersecting patterns. Open **Circular transactions**. ₹30,000 goes to ACC-7821, ₹29,500 goes on to ACC-3356 and ₹29,000 returns four minutes after the first payment. Verify the three IDs and times. **Circular paths** at the top includes returns even for unflagged accounts.
-2. Open **Risk score**. The example scores 89 from three rules (74), an unusual profile (9) and inbound association (6). Open **Multi-hop layering** to see a five-transfer chain. Select a node to center it, change the hop count, drag or zoom. Graph arrows aggregate the batch by direction. Signal tables preserve individual transfers.
-3. Open the account's **Community** to see its members. **Accounts** searches all IDs. Try ACC-30020 for a collection from six senders, ACC-38000 for a legitimate collection that triggered a flag and ACC-39001 for a missed slow relay.
-4. **Review account** shows up to 100 recent events and downloads the full account ledger. Save a disposition and notes. **Reviews** lists saved accounts. **Export case** downloads JSON with the selected account, graph, scoring evidence, recent transfers and saved review. Money is in paise and times are Unix seconds in exports.
-5. **Import CSV** accepts a different batch. Use the dataset menu to restore the demo. Refresh also starts on the demo. Exact file contents determine the review namespace for uploads.
+1. The demo opens at **ACC-1042** with 12,135 transfers across 1,354 accounts. Drag the network to orbit, then use **Reset view**. Choose **Circular transactions** in the inspector to see three transfers in four minutes. On smaller screens, scroll below the player for the inspector.
+2. Choose **Replay path**. Follow ₹30,000 from ACC-1042 to ACC-7821, ₹29,500 onward to ACC-3356 and ₹29,000 back to ACC-1042. The orange line marks the path and the bright dot follows the selected payment. Close the path with **×** in the player to return to the surrounding accounts.
+3. On the opening payment **TX-012008** at 10:10 UTC, choose **What if**, keep **+60m** and select **Run simulation**. The payment now occurs after the return. The loop drops out of the results, the number of detected returns falls from eight to seven and ACC-1042 moves from 89 to 57. Signed numbers beside IDs show the change in risk points. Choose **10 scores changed** for a comparison across the batch, then **Restore original**. Try **+5m** to see how a different ordering can trigger the collector rule.
+4. Open **Risk score** on the original account. Three rules contribute 74 points, the profile anomaly contributes 9 and inbound association contributes 6. Open **Multi-hop layering** to replay five transfers. The **Circular paths** count above the graph opens a list that includes returns involving unflagged accounts.
+5. Select a node or press **/** to find an account. Try ACC-30020 for a six-sender collection, ACC-38000 for a legitimate collection that triggered a flag and ACC-39001 for a slow relay the rules missed. Select the community name to browse members. **Accounts** and **Communities** cover the full batch.
+6. **Transfer history** lists the most recent 100 events and offers the complete account ledger as CSV. **Review account** saves a disposition and notes. **Reviews** lists those cases. The export button next to **Review account** downloads a JSON file with the selected account, graph, evidence and review. A simulated export also includes the delay, original batch key and every change in score.
+7. **Import CSV** analyzes a different ledger. Use the dataset menu to restore the demo. Refreshing the page also opens the demo. Reviews for imported batches are keyed by the exact bytes of the CSV.
+
+## Reading and controlling the simulator
+
+The colors in [palette.css](web/palette.css) apply to the controls and the graph. Graphite `#0B0D10` and warm white `#F3F2EF` keep the controls quiet. Steel `#ABC0CD`, brass `#E7B970` and orange `#FF7042` identify low, medium and high risk. The inspector states the risk band and score in text. Orange on a **link** indicates a highlighted path or selected transfer, independent of either account's risk. Rings identify the account under investigation.
+
+| Action | Control |
+| --- | --- |
+| Rotate or move the camera | Drag to orbit, Shift-drag or right-drag to pan, wheel or pinch to zoom. The 2D view pans on drag. |
+| Navigate with the keyboard | Focus the graph and use arrows to orbit, Shift + arrows to pan, + or − to zoom and Home to reset. Space toggles replay with the graph focused. Escape closes full screen. |
+| Change the view | Choose 1–3 hops, toggle 3D or 2D, or open **View settings** to turn labels and distant clusters on or off or rotate in steps. |
+| Examine a payment | Select a line to cue the next available payment in that direction. Click the player’s amount or time to open its exact ID, endpoints, amount and UTC timestamp. |
+| Control replay | Play, pause, step or scrub. The speed control cycles through 1×, 2×, 4× and 0.5×. Reduced-motion mode advances the selection without moving the marker. |
+
+The graph uses a Three.js perspective camera, 3D positions, curved paths and a canvas renderer. Positions and sizes help separate accounts on screen. They do not estimate distance, volume or probability. The dim background samples actual internal links in up to 28 of the largest communities. It considers up to 48 members per group in ID order and keeps up to three of each member's heaviest links to higher IDs. Select a distant node to see that community's full member list.
+
+**Replay** uses event order. It compresses real time to 1.8 seconds per transfer at 1×. Bar height scales with the square root of the amount. Beyond 140 payments, each bar shows the largest amount in a group of consecutive events. Scrubbing still selects individual payments. The player uses the latest 500 payments between the accounts in view. Arrows aggregate the entire batch in each direction. An isolated signal instead plays its own supporting transfers, including steps outside the current neighborhood. Scores reflect the entire batch throughout playback.
+
+**What if** shifts one timestamp by 1–1,440 whole minutes in a temporary copy. The engine reorders events and recalculates temporal signals, profile features and both rounds of propagation. It reuses the original communities and fitted anomaly detector so changes in row order cannot retrain the model. The comparison lists up to the 100 largest changes. Simulation reviews are saved separately from original reviews. Restore the original before running another experiment. The simulation measures the effect of the timestamp alone. All other transactions stay fixed.
 
 ## Data contract
 
@@ -38,6 +60,7 @@ T3,C,A,29000,2026-11-28T10:14:00Z
 - Amounts are positive INR with at most ten whole digits and two fractional digits. Processing uses integer paise. A batch cannot exceed 2⁵³−1 paise.
 - Provide ISO 8601 timestamps including a time zone at whole-second precision (1970–2099 UTC). Rows are sorted by UTC time then ID. Equal times cannot form consecutive steps of a trace. No reversal status, customer identity or currency conversion is inferred.
 - For programmatic use, POST raw CSV bytes to `/api/analyze`. Use the returned key with `/api/{key}/account?id=A&hops=2` and `/api/{key}/history?id=A`. The example batch key is `demo`. Invalid rows reject the batch.
+- For a timing experiment, POST to `/api/demo/delay?transaction=TX-012008&minutes=60`. The response contains a temporary key and the full rescored summary. Use this key with the same account and history endpoints. Query the original key to return to the unchanged batch. API and case-export amounts are integer paise, and times are UTC Unix seconds.
 
 ## Analysis
 
@@ -82,9 +105,9 @@ The generator rewrites the two bundled CSVs. Restart the server after regenerati
 
 ## Scope and materials
 
-This single-user local prototype holds one imported dataset in server memory until replacement or restart. Browser local storage retains review notes by dataset until site data is cleared. It has no authentication, shared case history, encryption layer or production audit controls. Keep it on loopback and use synthetic or de-identified data only. Escalation only saves a local status. No external action is taken.
+This single-user local prototype holds one imported batch and one timing experiment in server memory. A new import clears the previous import and experiment. Starting a fresh experiment replaces the previous one. A restart clears both. Browser local storage retains review notes by dataset until site data is cleared. It has no authentication, shared case history, encryption layer or production audit controls. Keep it on loopback and use synthetic or de-identified data only. Escalation only saves a local status. No external action is taken.
 
 - [Luna's research and validation plan](docs/research.md) links primary sources and distinguishes this demo from external systems.
 - [Antigravity's engineering review](docs/antigravity.md) proposes counterexamples and additional tests. Its proposed invariants are design considerations. The prototype uses strict timestamps without a ledger sequence, Louvain grouping and batch-level association. It does not implement every proposal.
 - [Editable slides](presentation/MuleGraph.pptx) and [PDF](presentation/MuleGraph.pdf) use the published TechFiesta template. The team ID is intentionally blank. Verify the registration template before submission.
-- Open-source credits include Python, NetworkX, scikit-learn, FastAPI, Uvicorn, React, Vite, Inter via Fontsource, Lucide, pytest and Playwright. Exact dependencies are recorded in the lockfiles.
+- Open-source credits include Python, NetworkX, scikit-learn, FastAPI, Uvicorn, React, Vite, Three.js, Geist and IBM Plex Mono via Fontsource, Lucide, pytest and Playwright. Exact dependencies are recorded in the lockfiles.

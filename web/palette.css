@@ -1,0 +1,23 @@
+/* The canvas and the controls share these pigments. Luminance carries depth. */
+:root {
+  color-scheme: dark;
+  --canvas: #0b0d10;
+  --surface: #121417;
+  --raised: #1b1e22;
+  --hover: #24282d;
+  --line: #2b2e32;
+  --keyline: #41464d;
+  --text: #f3f2ef;
+  --subtle: #b7bbc0;
+  --muted: #989fa7;
+  --ink: #101114;
+  --signal: #ff7042;
+  --hot: #ff9061;
+  --brass: #e7b970;
+  --steel: #abc0cd;
+  --wire: #788a98;
+  --high: var(--signal);
+  --medium: var(--brass);
+  --low: var(--steel);
+  --focus: #ffd3b9;
+}
