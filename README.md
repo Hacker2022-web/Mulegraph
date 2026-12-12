@@ -37,6 +37,7 @@ The colors in [palette.css](web/palette.css) apply to the controls and the graph
 | Navigate with the keyboard | Focus the graph and use arrows to orbit, Shift + arrows to pan, + or − to zoom and Home to reset. Space toggles replay with the graph focused. Escape closes full screen. |
 | Change the view | Choose 1–3 hops, toggle 3D or 2D, or open **View settings** to turn labels and distant clusters on or off or rotate in steps. |
 | Examine a payment | Select a line to cue the next available payment in that direction. Click the player’s amount or time to open its exact ID, endpoints, amount and UTC timestamp. |
+| Listen to payments | Play or replay a path to hear each departure, a stereo sweep following the dot and an arrival chime. Each account has a consistent pitch. Use the speaker beside the speed control to mute or enable sound. Your browser remembers the setting. |
 | Control replay | Play, pause, step or scrub. The speed control cycles through 1×, 2×, 4× and 0.5×. Reduced-motion mode advances the selection without moving the marker. |
 
 The graph uses a Three.js perspective camera, 3D positions, curved paths and a canvas renderer. Positions and sizes help separate accounts on screen. They do not estimate distance, volume or probability. The dim background samples actual internal links in up to 28 of the largest communities. It considers up to 48 members per group in ID order and keeps up to three of each member's heaviest links to higher IDs. Select a distant node to see that community's full member list.

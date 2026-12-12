@@ -263,3 +263,34 @@ test('select a directed curve and use the keyboard to move and restore the camer
   await page.keyboard.press('/')
   await expect(page.getByLabel('Find account by ID')).toBeVisible()
 })
+
+test('audio starts on replay, follows payments and honors mute across reloads', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.tones = []
+    const start = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (...args) {
+      window.tones.push(this.frequency.value)
+      return start.apply(this, args)
+    }
+  })
+  await page.goto('/')
+  const click = (name) => page.getByRole('button', { name, exact: true }).click()
+  await page.locator('.signal').first().click()
+  const tones = () => page.evaluate(() => window.tones)
+  expect(await tones()).toEqual([])
+  await click('Replay path')
+  await expect.poll(tones).toHaveLength(4)
+  await click('Mute transfer sounds')
+  const muted = await tones()
+  await click('Next transfer')
+  await click('Play transfers')
+  await click('Pause')
+  expect(await tones()).toEqual(muted)
+  await page.reload()
+  await click('Play transfers')
+  expect(await tones()).toEqual([])
+  await click('Enable transfer sounds')
+  await expect.poll(async () => (await tones()).length).toBeGreaterThan(0)
+})

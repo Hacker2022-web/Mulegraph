@@ -1,3 +1,4 @@
+import { unlockAudio } from './sound'
 import React, { useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -421,6 +422,7 @@ function App() {
   const review = Object.hasOwn(reviews, current) ? reviews[current] : null
   const close = () => open(null)
   function replay(s) {
+    unlockAudio()
     if (!s.path.some((t) => t.src === current || t.dst === current)) setCurrent(s.path[0].src)
     setIsolated(s)
     close()
@@ -820,7 +822,8 @@ function App() {
           <p>
             Play transfers in UTC order, one step per event. The bars show relative amounts. Time
             gaps are compressed. Risk uses the entire batch. Open a risk signal to isolate and
-            replay its evidence.
+            replay its evidence. The speaker beside the speed control toggles sound. A soft sweep
+            follows the payment and a chime marks its arrival.
           </p>
           <p>
             Use What if to delay a transfer in a temporary copy and recalculate scores. Signed

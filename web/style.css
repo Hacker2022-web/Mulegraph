@@ -2200,3 +2200,24 @@ summary:hover {
     padding: 11px 6px;
   }
 }
+.audio-switch {
+  width: 34px;
+  height: 36px;
+  border-radius: 6px;
+  color: var(--subtle);
+}
+.audio-switch:hover {
+  background: var(--hover);
+}
+@media (max-width: 365px) {
+  .player .speed {
+    width: 32px;
+    margin-left: 0;
+  }
+  .player button.icon {
+    width: 27px;
+  }
+  .audio-switch {
+    width: 30px;
+  }
+}

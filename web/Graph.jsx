@@ -1,5 +1,8 @@
+import { unlockAudio, soundEnabled, setSound, transferSound } from './sound'
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
+  Volume2,
+  VolumeX,
   ChevronDown,
   ArrowUpRight,
   Plus,
@@ -36,6 +39,7 @@ function IconButton({ label, icon: Icon, ...props }) {
 
 function Scene({
   model,
+  audible,
   backdrop,
   hover,
   setHover,
@@ -119,12 +123,17 @@ function Scene({
   useEffect(() => {
     if (!playing) return
     if (motion.current.progress >= 1) motion.current.progress = 0
+    const edge = model.edges.find((e) => e.src === active.src && e.dst === active.dst)
+    const audio = audible
+      ? transferSound(active, edge, canvas.current, motion.current.progress)
+      : null
     let frame,
       last = performance.now()
     function tick(now) {
       const delta = Math.min(100, now - last)
       last = now
       motion.current.progress += (delta * control.current.speed) / 1800
+      audio?.update(Math.min(1, motion.current.progress))
       if (motion.current.progress >= 1) {
         motion.current.progress = 1
         control.current.onStep()
@@ -134,8 +143,11 @@ function Scene({
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [playing, active])
+    return () => {
+      cancelAnimationFrame(frame)
+      audio?.stop()
+    }
+  }, [playing, active, audible, model])
   function adjust(dx, dy, pan) {
     const v = view.current
     if (control.current.flat || pan) {
@@ -279,6 +291,8 @@ function Scene({
 }
 
 function Playback({
+  audible,
+  toggleSound,
   events,
   index,
   move,
@@ -382,6 +396,12 @@ function Playback({
           >
             {speed}×
           </button>
+          <IconButton
+            className="audio-switch"
+            icon={audible ? Volume2 : VolumeX}
+            label={audible ? 'Mute transfer sounds' : 'Enable transfer sounds'}
+            onClick={toggleSound}
+          />
         </div>
         <div
           className="scrubber"
@@ -479,6 +499,11 @@ export default function Graph({
   const [index, setIndex] = useState(Math.max(0, start))
   const [playing, setPlaying] = useState(!!isolated)
   const [speed, setSpeed] = useState(1)
+  const [audible, setAudible] = useState(soundEnabled)
+  function toggleSound() {
+    setSound(!audible)
+    setAudible(!audible)
+  }
   function move(i) {
     setPlaying(false)
     setIndex(i)
@@ -492,6 +517,7 @@ export default function Graph({
     else setIndex(index + 1)
   }
   function toggle() {
+    if (!playing) unlockAudio()
     if (!playing && index === events.length - 1 && events.length > 1) setIndex(0)
     setPlaying(!playing)
   }
@@ -539,6 +565,7 @@ export default function Graph({
         <Scene
           {...{
             model,
+            audible,
             backdrop,
             hover,
             setHover,
@@ -742,6 +769,8 @@ export default function Graph({
       <Playback
         {...{
           events,
+          audible,
+          toggleSound,
           index,
           move,
           toggle,
