@@ -135,8 +135,8 @@ This single-user local prototype holds one imported batch and one timing experim
 
 The FastAPI server runs the graph analysis. Supabase Postgres can keep the latest
 validated CSV so account and history requests for its batch key survive a server
-restart. The bundled demos work without a database. What-if simulations stay in
-memory.
+restart. The bundled demos work without a database. Simulations can be
+recomputed from their original batch and delay parameters.
 
 Apply the migration under `supabase/migrations/` once per project. Deploy
 `supabase/functions/mulegraph-batch/index.ts` as the `mulegraph-batch` Edge
@@ -151,3 +151,10 @@ in the FastAPI process environment. With both variables absent, uploads use
 in-memory storage. This is a single-user API. Keep persistent uploads behind
 authenticated access, such as a Vercel Preview deployment with Deployment
 Protection enabled.
+
+### Vercel deployment
+
+Vercel builds the Vite dashboard and serves the FastAPI app from the same
+deployment. The public production deployment uses synthetic data. CSV imports
+are available in authenticated previews with Supabase configured. Review notes
+remain in the browser. The prototype supports one imported batch at a time.
