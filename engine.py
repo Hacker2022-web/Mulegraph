@@ -12,6 +12,7 @@ from operator import attrgetter
 import networkx as nx
 from sklearn.ensemble import IsolationForest
 
+from flows import detect
 from generate import HEADER
 
 MAX_ROWS = 100_000
@@ -78,7 +79,7 @@ def parse(payload):
 
 
 class Network:
-    def __init__(self, rows, *, timing_baseline=None):
+    def __init__(self, rows, *, timing_baseline=None, detect_flows=True):
         self.rows = rows
         self.events = defaultdict(list)
         self.out = defaultdict(list)
@@ -113,7 +114,25 @@ class Network:
         self.trace()
         self.collectors()
         self.score()
+        self.flows = (
+            detect(rows, self.out, self.events, self.risk) if detect_flows else {}
+        )
+        for flow in self.flows.get("flows", []):
+            self.link_evidence(flow)
         self.order = sorted(self.events, key=lambda a: (-self.risk[a], a))
+
+    def link_evidence(self, flow):
+        """Only join signals sharing a transfer, never just the same account."""
+        signals = self.signals[flow["splitter"]]
+        loop = signals.get("Circular flow", [])
+        if not loop or loop[-1].id != flow["funding"]:
+            return
+        prior = list(loop[:-1])
+        collection = signals.get("Mule pattern", [])
+        if collection and collection[-1] == loop[0]:
+            prior = collection[:-1] + prior
+        flow["leadIn"] = [asdict(t) for t in prior]
+        flow["loopLength"] = len(loop)
 
     def remember(self, account, kind, path):
         prev = self.signals[account].get(kind)
@@ -287,6 +306,7 @@ class Network:
             days[day][3] = count
         series = [[len(a), n, len(f), c] for a, n, f, c in days.values()]
         return {
+            **self.flows,
             "accounts": accounts,
             "context": self.context_links(),
             "cycles": sum(self.cycle_days.values()),

@@ -1,0 +1,2262 @@
+[
+  {
+    "kind": "combined",
+    "positive": true,
+    "hub": "ACC-4100",
+    "members": [
+      "ACC-4100",
+      "D-00",
+      "V-000",
+      "V-001"
+    ],
+    "routes": [
+      [
+        "ARR-12267",
+        "ARR-12269",
+        "OUT-12266",
+        "OUT-12268"
+      ]
+    ]
+  },
+  {
+    "kind": "combined",
+    "positive": true,
+    "hub": "ACC-4101",
+    "members": [
+      "ACC-4101",
+      "D-01",
+      "V-010",
+      "V-011"
+    ],
+    "routes": [
+      [
+        "ARR-12291",
+        "ARR-12293",
+        "OUT-12290",
+        "OUT-12292"
+      ]
+    ]
+  },
+  {
+    "kind": "combined",
+    "positive": true,
+    "hub": "ACC-4102",
+    "members": [
+      "ACC-4102",
+      "D-02",
+      "V-020",
+      "V-021"
+    ],
+    "routes": [
+      [
+        "ARR-12315",
+        "ARR-12317",
+        "OUT-12314",
+        "OUT-12316"
+      ]
+    ]
+  },
+  {
+    "kind": "combined",
+    "positive": true,
+    "hub": "ACC-4103",
+    "members": [
+      "ACC-4103",
+      "D-03",
+      "V-030",
+      "V-031"
+    ],
+    "routes": [
+      [
+        "ARR-12339",
+        "ARR-12341",
+        "OUT-12338",
+        "OUT-12340"
+      ]
+    ]
+  },
+  {
+    "kind": "combined",
+    "positive": true,
+    "hub": "ACC-4104",
+    "members": [
+      "ACC-4104",
+      "D-04",
+      "V-040",
+      "V-041"
+    ],
+    "routes": [
+      [
+        "ARR-12363",
+        "ARR-12365",
+        "OUT-12362",
+        "OUT-12364"
+      ]
+    ]
+  },
+  {
+    "kind": "combined",
+    "positive": true,
+    "hub": "ACC-4105",
+    "members": [
+      "ACC-4105",
+      "D-05",
+      "V-050",
+      "V-051"
+    ],
+    "routes": [
+      [
+        "ARR-12387",
+        "ARR-12389",
+        "OUT-12386",
+        "OUT-12388"
+      ]
+    ]
+  },
+  {
+    "kind": "combined",
+    "positive": true,
+    "hub": "ACC-4106",
+    "members": [
+      "ACC-4106",
+      "D-06",
+      "V-060",
+      "V-061"
+    ],
+    "routes": [
+      [
+        "ARR-12411",
+        "ARR-12413",
+        "OUT-12410",
+        "OUT-12412"
+      ]
+    ]
+  },
+  {
+    "kind": "combined",
+    "positive": true,
+    "hub": "ACC-4107",
+    "members": [
+      "ACC-4107",
+      "D-07",
+      "V-070",
+      "V-071"
+    ],
+    "routes": [
+      [
+        "ARR-12435",
+        "ARR-12437",
+        "OUT-12434",
+        "OUT-12436"
+      ]
+    ]
+  },
+  {
+    "kind": "combined",
+    "positive": true,
+    "hub": "ACC-4108",
+    "members": [
+      "ACC-4108",
+      "D-08",
+      "V-080",
+      "V-081"
+    ],
+    "routes": [
+      [
+        "ARR-12459",
+        "ARR-12461",
+        "OUT-12458",
+        "OUT-12460"
+      ]
+    ]
+  },
+  {
+    "kind": "combined",
+    "positive": true,
+    "hub": "ACC-4109",
+    "members": [
+      "ACC-4109",
+      "D-09",
+      "V-090",
+      "V-091"
+    ],
+    "routes": [
+      [
+        "ARR-12483",
+        "ARR-12485",
+        "OUT-12482",
+        "OUT-12484"
+      ]
+    ]
+  },
+  {
+    "kind": "split",
+    "positive": true,
+    "hub": "S-10",
+    "members": [
+      "D-10",
+      "S-10",
+      "V-100",
+      "V-101"
+    ],
+    "routes": [
+      [
+        "ARR-12492",
+        "ARR-12494",
+        "OUT-12491",
+        "OUT-12493"
+      ]
+    ]
+  },
+  {
+    "kind": "split",
+    "positive": true,
+    "hub": "S-11",
+    "members": [
+      "D-11",
+      "S-11",
+      "V-110",
+      "V-111",
+      "V-112"
+    ],
+    "routes": [
+      [
+        "ARR-12501",
+        "ARR-12503",
+        "ARR-12505",
+        "OUT-12500",
+        "OUT-12502",
+        "OUT-12504"
+      ]
+    ]
+  },
+  {
+    "kind": "split",
+    "positive": true,
+    "hub": "S-12",
+    "members": [
+      "D-12",
+      "S-12",
+      "V-120",
+      "V-121",
+      "V-122",
+      "V-123"
+    ],
+    "routes": [
+      [
+        "ARR-12512",
+        "ARR-12514",
+        "ARR-12516",
+        "ARR-12518",
+        "OUT-12511",
+        "OUT-12513",
+        "OUT-12515",
+        "OUT-12517"
+      ]
+    ]
+  },
+  {
+    "kind": "split",
+    "positive": true,
+    "hub": "S-13",
+    "members": [
+      "D-13",
+      "S-13",
+      "V-130",
+      "V-131"
+    ],
+    "routes": [
+      [
+        "ARR-12525",
+        "ARR-12527",
+        "OUT-12524",
+        "OUT-12526"
+      ]
+    ]
+  },
+  {
+    "kind": "split",
+    "positive": true,
+    "hub": "S-14",
+    "members": [
+      "D-14",
+      "S-14",
+      "V-140",
+      "V-141",
+      "V-142"
+    ],
+    "routes": [
+      [
+        "ARR-12534",
+        "ARR-12536",
+        "ARR-12538",
+        "OUT-12533",
+        "OUT-12535",
+        "OUT-12537"
+      ]
+    ]
+  },
+  {
+    "kind": "split",
+    "positive": true,
+    "hub": "S-15",
+    "members": [
+      "D-15",
+      "S-15",
+      "V-150",
+      "V-151",
+      "V-152",
+      "V-153"
+    ],
+    "routes": [
+      [
+        "ARR-12545",
+        "ARR-12547",
+        "ARR-12549",
+        "ARR-12551",
+        "OUT-12544",
+        "OUT-12546",
+        "OUT-12548",
+        "OUT-12550"
+      ]
+    ]
+  },
+  {
+    "kind": "split",
+    "positive": true,
+    "hub": "S-16",
+    "members": [
+      "D-16",
+      "S-16",
+      "V-160",
+      "V-161"
+    ],
+    "routes": [
+      [
+        "ARR-12558",
+        "ARR-12560",
+        "OUT-12557",
+        "OUT-12559"
+      ]
+    ]
+  },
+  {
+    "kind": "split",
+    "positive": true,
+    "hub": "S-17",
+    "members": [
+      "D-17",
+      "S-17",
+      "V-170",
+      "V-171",
+      "V-172"
+    ],
+    "routes": [
+      [
+        "ARR-12567",
+        "ARR-12569",
+        "ARR-12571",
+        "OUT-12566",
+        "OUT-12568",
+        "OUT-12570"
+      ]
+    ]
+  },
+  {
+    "kind": "split",
+    "positive": true,
+    "hub": "S-18",
+    "members": [
+      "D-18",
+      "S-18",
+      "V-180",
+      "V-181",
+      "V-182",
+      "V-183"
+    ],
+    "routes": [
+      [
+        "ARR-12578",
+        "ARR-12580",
+        "ARR-12582",
+        "ARR-12584",
+        "OUT-12577",
+        "OUT-12579",
+        "OUT-12581",
+        "OUT-12583"
+      ]
+    ]
+  },
+  {
+    "kind": "split",
+    "positive": true,
+    "hub": "S-19",
+    "members": [
+      "D-19",
+      "S-19",
+      "V-190",
+      "V-191"
+    ],
+    "routes": [
+      [
+        "ARR-12591",
+        "ARR-12593",
+        "OUT-12590",
+        "OUT-12592"
+      ]
+    ]
+  },
+  {
+    "kind": "multi-hop",
+    "positive": true,
+    "hub": "S-20",
+    "members": [
+      "D-20",
+      "S-20",
+      "V-200",
+      "V-201",
+      "X-20"
+    ],
+    "routes": [
+      [
+        "ARR-12601",
+        "ARR-12603",
+        "OUT-12599",
+        "OUT-12602",
+        "VIA-12600"
+      ]
+    ]
+  },
+  {
+    "kind": "multi-hop",
+    "positive": true,
+    "hub": "S-21",
+    "members": [
+      "D-21",
+      "S-21",
+      "V-210",
+      "V-211",
+      "V-212",
+      "X-21"
+    ],
+    "routes": [
+      [
+        "ARR-12611",
+        "ARR-12613",
+        "ARR-12615",
+        "OUT-12609",
+        "OUT-12612",
+        "OUT-12614",
+        "VIA-12610"
+      ]
+    ]
+  },
+  {
+    "kind": "multi-hop",
+    "positive": true,
+    "hub": "S-22",
+    "members": [
+      "D-22",
+      "S-22",
+      "V-220",
+      "V-221",
+      "V-222",
+      "V-223",
+      "X-22"
+    ],
+    "routes": [
+      [
+        "ARR-12623",
+        "ARR-12625",
+        "ARR-12627",
+        "ARR-12629",
+        "OUT-12621",
+        "OUT-12624",
+        "OUT-12626",
+        "OUT-12628",
+        "VIA-12622"
+      ]
+    ]
+  },
+  {
+    "kind": "multi-hop",
+    "positive": true,
+    "hub": "S-23",
+    "members": [
+      "D-23",
+      "S-23",
+      "V-230",
+      "V-231",
+      "X-23"
+    ],
+    "routes": [
+      [
+        "ARR-12637",
+        "ARR-12639",
+        "OUT-12635",
+        "OUT-12638",
+        "VIA-12636"
+      ]
+    ]
+  },
+  {
+    "kind": "multi-hop",
+    "positive": true,
+    "hub": "S-24",
+    "members": [
+      "D-24",
+      "S-24",
+      "V-240",
+      "V-241",
+      "V-242",
+      "X-24"
+    ],
+    "routes": [
+      [
+        "ARR-12647",
+        "ARR-12649",
+        "ARR-12651",
+        "OUT-12645",
+        "OUT-12648",
+        "OUT-12650",
+        "VIA-12646"
+      ]
+    ]
+  },
+  {
+    "kind": "multi-hop",
+    "positive": true,
+    "hub": "S-25",
+    "members": [
+      "D-25",
+      "S-25",
+      "V-250",
+      "V-251",
+      "V-252",
+      "V-253",
+      "X-25"
+    ],
+    "routes": [
+      [
+        "ARR-12659",
+        "ARR-12661",
+        "ARR-12663",
+        "ARR-12665",
+        "OUT-12657",
+        "OUT-12660",
+        "OUT-12662",
+        "OUT-12664",
+        "VIA-12658"
+      ]
+    ]
+  },
+  {
+    "kind": "multi-hop",
+    "positive": true,
+    "hub": "S-26",
+    "members": [
+      "D-26",
+      "S-26",
+      "V-260",
+      "V-261",
+      "X-26"
+    ],
+    "routes": [
+      [
+        "ARR-12673",
+        "ARR-12675",
+        "OUT-12671",
+        "OUT-12674",
+        "VIA-12672"
+      ]
+    ]
+  },
+  {
+    "kind": "multi-hop",
+    "positive": true,
+    "hub": "S-27",
+    "members": [
+      "D-27",
+      "S-27",
+      "V-270",
+      "V-271",
+      "V-272",
+      "X-27"
+    ],
+    "routes": [
+      [
+        "ARR-12683",
+        "ARR-12685",
+        "ARR-12687",
+        "OUT-12681",
+        "OUT-12684",
+        "OUT-12686",
+        "VIA-12682"
+      ]
+    ]
+  },
+  {
+    "kind": "multi-hop",
+    "positive": true,
+    "hub": "S-28",
+    "members": [
+      "D-28",
+      "S-28",
+      "V-280",
+      "V-281",
+      "V-282",
+      "V-283",
+      "X-28"
+    ],
+    "routes": [
+      [
+        "ARR-12695",
+        "ARR-12697",
+        "ARR-12699",
+        "ARR-12701",
+        "OUT-12693",
+        "OUT-12696",
+        "OUT-12698",
+        "OUT-12700",
+        "VIA-12694"
+      ]
+    ]
+  },
+  {
+    "kind": "multi-hop",
+    "positive": true,
+    "hub": "S-29",
+    "members": [
+      "D-29",
+      "S-29",
+      "V-290",
+      "V-291",
+      "X-29"
+    ],
+    "routes": [
+      [
+        "ARR-12709",
+        "ARR-12711",
+        "OUT-12707",
+        "OUT-12710",
+        "VIA-12708"
+      ]
+    ]
+  },
+  {
+    "kind": "repeated",
+    "positive": true,
+    "hub": "S-30",
+    "members": [
+      "D-30",
+      "S-30",
+      "V-300",
+      "V-301"
+    ],
+    "routes": [
+      [
+        "ARR-12718",
+        "ARR-12720",
+        "OUT-12717",
+        "OUT-12719"
+      ],
+      [
+        "ARR-12723",
+        "ARR-12725",
+        "OUT-12722",
+        "OUT-12724"
+      ]
+    ]
+  },
+  {
+    "kind": "repeated",
+    "positive": true,
+    "hub": "S-31",
+    "members": [
+      "D-31",
+      "S-31",
+      "V-310",
+      "V-311",
+      "V-312"
+    ],
+    "routes": [
+      [
+        "ARR-12732",
+        "ARR-12734",
+        "ARR-12736",
+        "OUT-12731",
+        "OUT-12733",
+        "OUT-12735"
+      ],
+      [
+        "ARR-12739",
+        "ARR-12741",
+        "ARR-12743",
+        "OUT-12738",
+        "OUT-12740",
+        "OUT-12742"
+      ]
+    ]
+  },
+  {
+    "kind": "repeated",
+    "positive": true,
+    "hub": "S-32",
+    "members": [
+      "D-32",
+      "S-32",
+      "V-320",
+      "V-321",
+      "V-322",
+      "V-323"
+    ],
+    "routes": [
+      [
+        "ARR-12750",
+        "ARR-12752",
+        "ARR-12754",
+        "ARR-12756",
+        "OUT-12749",
+        "OUT-12751",
+        "OUT-12753",
+        "OUT-12755"
+      ],
+      [
+        "ARR-12759",
+        "ARR-12761",
+        "ARR-12763",
+        "ARR-12765",
+        "OUT-12758",
+        "OUT-12760",
+        "OUT-12762",
+        "OUT-12764"
+      ]
+    ]
+  },
+  {
+    "kind": "repeated",
+    "positive": true,
+    "hub": "S-33",
+    "members": [
+      "D-33",
+      "S-33",
+      "V-330",
+      "V-331"
+    ],
+    "routes": [
+      [
+        "ARR-12772",
+        "ARR-12774",
+        "OUT-12771",
+        "OUT-12773"
+      ],
+      [
+        "ARR-12777",
+        "ARR-12779",
+        "OUT-12776",
+        "OUT-12778"
+      ]
+    ]
+  },
+  {
+    "kind": "repeated",
+    "positive": true,
+    "hub": "S-34",
+    "members": [
+      "D-34",
+      "S-34",
+      "V-340",
+      "V-341",
+      "V-342"
+    ],
+    "routes": [
+      [
+        "ARR-12786",
+        "ARR-12788",
+        "ARR-12790",
+        "OUT-12785",
+        "OUT-12787",
+        "OUT-12789"
+      ],
+      [
+        "ARR-12793",
+        "ARR-12795",
+        "ARR-12797",
+        "OUT-12792",
+        "OUT-12794",
+        "OUT-12796"
+      ]
+    ]
+  },
+  {
+    "kind": "repeated",
+    "positive": true,
+    "hub": "S-35",
+    "members": [
+      "D-35",
+      "S-35",
+      "V-350",
+      "V-351",
+      "V-352",
+      "V-353"
+    ],
+    "routes": [
+      [
+        "ARR-12804",
+        "ARR-12806",
+        "ARR-12808",
+        "ARR-12810",
+        "OUT-12803",
+        "OUT-12805",
+        "OUT-12807",
+        "OUT-12809"
+      ],
+      [
+        "ARR-12813",
+        "ARR-12815",
+        "ARR-12817",
+        "ARR-12819",
+        "OUT-12812",
+        "OUT-12814",
+        "OUT-12816",
+        "OUT-12818"
+      ]
+    ]
+  },
+  {
+    "kind": "repeated",
+    "positive": true,
+    "hub": "S-36",
+    "members": [
+      "D-36",
+      "S-36",
+      "V-360",
+      "V-361"
+    ],
+    "routes": [
+      [
+        "ARR-12826",
+        "ARR-12828",
+        "OUT-12825",
+        "OUT-12827"
+      ],
+      [
+        "ARR-12831",
+        "ARR-12833",
+        "OUT-12830",
+        "OUT-12832"
+      ]
+    ]
+  },
+  {
+    "kind": "repeated",
+    "positive": true,
+    "hub": "S-37",
+    "members": [
+      "D-37",
+      "S-37",
+      "V-370",
+      "V-371",
+      "V-372"
+    ],
+    "routes": [
+      [
+        "ARR-12840",
+        "ARR-12842",
+        "ARR-12844",
+        "OUT-12839",
+        "OUT-12841",
+        "OUT-12843"
+      ],
+      [
+        "ARR-12847",
+        "ARR-12849",
+        "ARR-12851",
+        "OUT-12846",
+        "OUT-12848",
+        "OUT-12850"
+      ]
+    ]
+  },
+  {
+    "kind": "repeated",
+    "positive": true,
+    "hub": "S-38",
+    "members": [
+      "D-38",
+      "S-38",
+      "V-380",
+      "V-381",
+      "V-382",
+      "V-383"
+    ],
+    "routes": [
+      [
+        "ARR-12858",
+        "ARR-12860",
+        "ARR-12862",
+        "ARR-12864",
+        "OUT-12857",
+        "OUT-12859",
+        "OUT-12861",
+        "OUT-12863"
+      ],
+      [
+        "ARR-12867",
+        "ARR-12869",
+        "ARR-12871",
+        "ARR-12873",
+        "OUT-12866",
+        "OUT-12868",
+        "OUT-12870",
+        "OUT-12872"
+      ]
+    ]
+  },
+  {
+    "kind": "repeated",
+    "positive": true,
+    "hub": "S-39",
+    "members": [
+      "D-39",
+      "S-39",
+      "V-390",
+      "V-391"
+    ],
+    "routes": [
+      [
+        "ARR-12880",
+        "ARR-12882",
+        "OUT-12879",
+        "OUT-12881"
+      ],
+      [
+        "ARR-12885",
+        "ARR-12887",
+        "OUT-12884",
+        "OUT-12886"
+      ]
+    ]
+  },
+  {
+    "kind": "slow",
+    "positive": true,
+    "hub": "S-40",
+    "members": [
+      "D-40",
+      "S-40",
+      "V-400",
+      "V-401"
+    ],
+    "routes": [
+      [
+        "ARR-12894",
+        "ARR-12896",
+        "OUT-12893",
+        "OUT-12895"
+      ]
+    ]
+  },
+  {
+    "kind": "slow",
+    "positive": true,
+    "hub": "S-41",
+    "members": [
+      "D-41",
+      "S-41",
+      "V-410",
+      "V-411",
+      "V-412"
+    ],
+    "routes": [
+      [
+        "ARR-12903",
+        "ARR-12905",
+        "ARR-12907",
+        "OUT-12902",
+        "OUT-12904",
+        "OUT-12906"
+      ]
+    ]
+  },
+  {
+    "kind": "slow",
+    "positive": true,
+    "hub": "S-42",
+    "members": [
+      "D-42",
+      "S-42",
+      "V-420",
+      "V-421",
+      "V-422",
+      "V-423"
+    ],
+    "routes": [
+      [
+        "ARR-12914",
+        "ARR-12916",
+        "ARR-12918",
+        "ARR-12920",
+        "OUT-12913",
+        "OUT-12915",
+        "OUT-12917",
+        "OUT-12919"
+      ]
+    ]
+  },
+  {
+    "kind": "slow",
+    "positive": true,
+    "hub": "S-43",
+    "members": [
+      "D-43",
+      "S-43",
+      "V-430",
+      "V-431"
+    ],
+    "routes": [
+      [
+        "ARR-12927",
+        "ARR-12929",
+        "OUT-12926",
+        "OUT-12928"
+      ]
+    ]
+  },
+  {
+    "kind": "slow",
+    "positive": true,
+    "hub": "S-44",
+    "members": [
+      "D-44",
+      "S-44",
+      "V-440",
+      "V-441",
+      "V-442"
+    ],
+    "routes": [
+      [
+        "ARR-12936",
+        "ARR-12938",
+        "ARR-12940",
+        "OUT-12935",
+        "OUT-12937",
+        "OUT-12939"
+      ]
+    ]
+  },
+  {
+    "kind": "slow",
+    "positive": true,
+    "hub": "S-45",
+    "members": [
+      "D-45",
+      "S-45",
+      "V-450",
+      "V-451",
+      "V-452",
+      "V-453"
+    ],
+    "routes": [
+      [
+        "ARR-12947",
+        "ARR-12949",
+        "ARR-12951",
+        "ARR-12953",
+        "OUT-12946",
+        "OUT-12948",
+        "OUT-12950",
+        "OUT-12952"
+      ]
+    ]
+  },
+  {
+    "kind": "slow",
+    "positive": true,
+    "hub": "S-46",
+    "members": [
+      "D-46",
+      "S-46",
+      "V-460",
+      "V-461"
+    ],
+    "routes": [
+      [
+        "ARR-12960",
+        "ARR-12962",
+        "OUT-12959",
+        "OUT-12961"
+      ]
+    ]
+  },
+  {
+    "kind": "slow",
+    "positive": true,
+    "hub": "S-47",
+    "members": [
+      "D-47",
+      "S-47",
+      "V-470",
+      "V-471",
+      "V-472"
+    ],
+    "routes": [
+      [
+        "ARR-12969",
+        "ARR-12971",
+        "ARR-12973",
+        "OUT-12968",
+        "OUT-12970",
+        "OUT-12972"
+      ]
+    ]
+  },
+  {
+    "kind": "slow",
+    "positive": true,
+    "hub": "S-48",
+    "members": [
+      "D-48",
+      "S-48",
+      "V-480",
+      "V-481",
+      "V-482",
+      "V-483"
+    ],
+    "routes": [
+      [
+        "ARR-12980",
+        "ARR-12982",
+        "ARR-12984",
+        "ARR-12986",
+        "OUT-12979",
+        "OUT-12981",
+        "OUT-12983",
+        "OUT-12985"
+      ]
+    ]
+  },
+  {
+    "kind": "slow",
+    "positive": true,
+    "hub": "S-49",
+    "members": [
+      "D-49",
+      "S-49",
+      "V-490",
+      "V-491"
+    ],
+    "routes": [
+      [
+        "ARR-12993",
+        "ARR-12995",
+        "OUT-12992",
+        "OUT-12994"
+      ]
+    ]
+  },
+  {
+    "kind": "settlement",
+    "positive": false,
+    "hub": "S-50",
+    "members": [
+      "D-50",
+      "S-50",
+      "V-500",
+      "V-501"
+    ],
+    "routes": [
+      [
+        "ARR-13026",
+        "ARR-13028",
+        "OUT-13025",
+        "OUT-13027"
+      ]
+    ]
+  },
+  {
+    "kind": "settlement",
+    "positive": false,
+    "hub": "S-51",
+    "members": [
+      "D-51",
+      "S-51",
+      "V-510",
+      "V-511",
+      "V-512"
+    ],
+    "routes": [
+      [
+        "ARR-13059",
+        "ARR-13061",
+        "ARR-13063",
+        "OUT-13058",
+        "OUT-13060",
+        "OUT-13062"
+      ]
+    ]
+  },
+  {
+    "kind": "settlement",
+    "positive": false,
+    "hub": "S-52",
+    "members": [
+      "D-52",
+      "S-52",
+      "V-520",
+      "V-521",
+      "V-522",
+      "V-523"
+    ],
+    "routes": [
+      [
+        "ARR-13094",
+        "ARR-13096",
+        "ARR-13098",
+        "ARR-13100",
+        "OUT-13093",
+        "OUT-13095",
+        "OUT-13097",
+        "OUT-13099"
+      ]
+    ]
+  },
+  {
+    "kind": "settlement",
+    "positive": false,
+    "hub": "S-53",
+    "members": [
+      "D-53",
+      "S-53",
+      "V-530",
+      "V-531"
+    ],
+    "routes": [
+      [
+        "ARR-13131",
+        "ARR-13133",
+        "OUT-13130",
+        "OUT-13132"
+      ]
+    ]
+  },
+  {
+    "kind": "settlement",
+    "positive": false,
+    "hub": "S-54",
+    "members": [
+      "D-54",
+      "S-54",
+      "V-540",
+      "V-541",
+      "V-542"
+    ],
+    "routes": [
+      [
+        "ARR-13164",
+        "ARR-13166",
+        "ARR-13168",
+        "OUT-13163",
+        "OUT-13165",
+        "OUT-13167"
+      ]
+    ]
+  },
+  {
+    "kind": "settlement",
+    "positive": false,
+    "hub": "S-55",
+    "members": [
+      "D-55",
+      "S-55",
+      "V-550",
+      "V-551",
+      "V-552",
+      "V-553"
+    ],
+    "routes": [
+      [
+        "ARR-13199",
+        "ARR-13201",
+        "ARR-13203",
+        "ARR-13205",
+        "OUT-13198",
+        "OUT-13200",
+        "OUT-13202",
+        "OUT-13204"
+      ]
+    ]
+  },
+  {
+    "kind": "settlement",
+    "positive": false,
+    "hub": "S-56",
+    "members": [
+      "D-56",
+      "S-56",
+      "V-560",
+      "V-561"
+    ],
+    "routes": [
+      [
+        "ARR-13236",
+        "ARR-13238",
+        "OUT-13235",
+        "OUT-13237"
+      ]
+    ]
+  },
+  {
+    "kind": "settlement",
+    "positive": false,
+    "hub": "S-57",
+    "members": [
+      "D-57",
+      "S-57",
+      "V-570",
+      "V-571",
+      "V-572"
+    ],
+    "routes": [
+      [
+        "ARR-13269",
+        "ARR-13271",
+        "ARR-13273",
+        "OUT-13268",
+        "OUT-13270",
+        "OUT-13272"
+      ]
+    ]
+  },
+  {
+    "kind": "settlement",
+    "positive": false,
+    "hub": "S-58",
+    "members": [
+      "D-58",
+      "S-58",
+      "V-580",
+      "V-581",
+      "V-582",
+      "V-583"
+    ],
+    "routes": [
+      [
+        "ARR-13304",
+        "ARR-13306",
+        "ARR-13308",
+        "ARR-13310",
+        "OUT-13303",
+        "OUT-13305",
+        "OUT-13307",
+        "OUT-13309"
+      ]
+    ]
+  },
+  {
+    "kind": "settlement",
+    "positive": false,
+    "hub": "S-59",
+    "members": [
+      "D-59",
+      "S-59",
+      "V-590",
+      "V-591"
+    ],
+    "routes": [
+      [
+        "ARR-13341",
+        "ARR-13343",
+        "OUT-13340",
+        "OUT-13342"
+      ]
+    ]
+  },
+  {
+    "kind": "different sinks",
+    "positive": false,
+    "hub": "S-60",
+    "members": [
+      "D-60",
+      "D-60-1",
+      "S-60",
+      "V-600",
+      "V-601"
+    ],
+    "routes": [
+      [
+        "ARR-13350",
+        "ARR-13352",
+        "OUT-13349",
+        "OUT-13351"
+      ]
+    ]
+  },
+  {
+    "kind": "different sinks",
+    "positive": false,
+    "hub": "S-61",
+    "members": [
+      "D-61",
+      "D-61-1",
+      "D-61-2",
+      "S-61",
+      "V-610",
+      "V-611",
+      "V-612"
+    ],
+    "routes": [
+      [
+        "ARR-13359",
+        "ARR-13361",
+        "ARR-13363",
+        "OUT-13358",
+        "OUT-13360",
+        "OUT-13362"
+      ]
+    ]
+  },
+  {
+    "kind": "different sinks",
+    "positive": false,
+    "hub": "S-62",
+    "members": [
+      "D-62",
+      "D-62-1",
+      "D-62-2",
+      "D-62-3",
+      "S-62",
+      "V-620",
+      "V-621",
+      "V-622",
+      "V-623"
+    ],
+    "routes": [
+      [
+        "ARR-13370",
+        "ARR-13372",
+        "ARR-13374",
+        "ARR-13376",
+        "OUT-13369",
+        "OUT-13371",
+        "OUT-13373",
+        "OUT-13375"
+      ]
+    ]
+  },
+  {
+    "kind": "different sinks",
+    "positive": false,
+    "hub": "S-63",
+    "members": [
+      "D-63",
+      "D-63-1",
+      "S-63",
+      "V-630",
+      "V-631"
+    ],
+    "routes": [
+      [
+        "ARR-13383",
+        "ARR-13385",
+        "OUT-13382",
+        "OUT-13384"
+      ]
+    ]
+  },
+  {
+    "kind": "different sinks",
+    "positive": false,
+    "hub": "S-64",
+    "members": [
+      "D-64",
+      "D-64-1",
+      "D-64-2",
+      "S-64",
+      "V-640",
+      "V-641",
+      "V-642"
+    ],
+    "routes": [
+      [
+        "ARR-13392",
+        "ARR-13394",
+        "ARR-13396",
+        "OUT-13391",
+        "OUT-13393",
+        "OUT-13395"
+      ]
+    ]
+  },
+  {
+    "kind": "different sinks",
+    "positive": false,
+    "hub": "S-65",
+    "members": [
+      "D-65",
+      "D-65-1",
+      "D-65-2",
+      "D-65-3",
+      "S-65",
+      "V-650",
+      "V-651",
+      "V-652",
+      "V-653"
+    ],
+    "routes": [
+      [
+        "ARR-13403",
+        "ARR-13405",
+        "ARR-13407",
+        "ARR-13409",
+        "OUT-13402",
+        "OUT-13404",
+        "OUT-13406",
+        "OUT-13408"
+      ]
+    ]
+  },
+  {
+    "kind": "different sinks",
+    "positive": false,
+    "hub": "S-66",
+    "members": [
+      "D-66",
+      "D-66-1",
+      "S-66",
+      "V-660",
+      "V-661"
+    ],
+    "routes": [
+      [
+        "ARR-13416",
+        "ARR-13418",
+        "OUT-13415",
+        "OUT-13417"
+      ]
+    ]
+  },
+  {
+    "kind": "different sinks",
+    "positive": false,
+    "hub": "S-67",
+    "members": [
+      "D-67",
+      "D-67-1",
+      "D-67-2",
+      "S-67",
+      "V-670",
+      "V-671",
+      "V-672"
+    ],
+    "routes": [
+      [
+        "ARR-13425",
+        "ARR-13427",
+        "ARR-13429",
+        "OUT-13424",
+        "OUT-13426",
+        "OUT-13428"
+      ]
+    ]
+  },
+  {
+    "kind": "different sinks",
+    "positive": false,
+    "hub": "S-68",
+    "members": [
+      "D-68",
+      "D-68-1",
+      "D-68-2",
+      "D-68-3",
+      "S-68",
+      "V-680",
+      "V-681",
+      "V-682",
+      "V-683"
+    ],
+    "routes": [
+      [
+        "ARR-13436",
+        "ARR-13438",
+        "ARR-13440",
+        "ARR-13442",
+        "OUT-13435",
+        "OUT-13437",
+        "OUT-13439",
+        "OUT-13441"
+      ]
+    ]
+  },
+  {
+    "kind": "different sinks",
+    "positive": false,
+    "hub": "S-69",
+    "members": [
+      "D-69",
+      "D-69-1",
+      "S-69",
+      "V-690",
+      "V-691"
+    ],
+    "routes": [
+      [
+        "ARR-13449",
+        "ARR-13451",
+        "OUT-13448",
+        "OUT-13450"
+      ]
+    ]
+  },
+  {
+    "kind": "mismatch",
+    "positive": false,
+    "hub": "S-70",
+    "members": [
+      "D-70",
+      "S-70",
+      "V-700",
+      "V-701"
+    ],
+    "routes": [
+      [
+        "ARR-13458",
+        "ARR-13460",
+        "OUT-13457",
+        "OUT-13459"
+      ]
+    ]
+  },
+  {
+    "kind": "mismatch",
+    "positive": false,
+    "hub": "S-71",
+    "members": [
+      "D-71",
+      "S-71",
+      "V-710",
+      "V-711",
+      "V-712"
+    ],
+    "routes": [
+      [
+        "ARR-13467",
+        "ARR-13469",
+        "ARR-13471",
+        "OUT-13466",
+        "OUT-13468",
+        "OUT-13470"
+      ]
+    ]
+  },
+  {
+    "kind": "mismatch",
+    "positive": false,
+    "hub": "S-72",
+    "members": [
+      "D-72",
+      "S-72",
+      "V-720",
+      "V-721",
+      "V-722",
+      "V-723"
+    ],
+    "routes": [
+      [
+        "ARR-13478",
+        "ARR-13480",
+        "ARR-13482",
+        "ARR-13484",
+        "OUT-13477",
+        "OUT-13479",
+        "OUT-13481",
+        "OUT-13483"
+      ]
+    ]
+  },
+  {
+    "kind": "mismatch",
+    "positive": false,
+    "hub": "S-73",
+    "members": [
+      "D-73",
+      "S-73",
+      "V-730",
+      "V-731"
+    ],
+    "routes": [
+      [
+        "ARR-13491",
+        "ARR-13493",
+        "OUT-13490",
+        "OUT-13492"
+      ]
+    ]
+  },
+  {
+    "kind": "mismatch",
+    "positive": false,
+    "hub": "S-74",
+    "members": [
+      "D-74",
+      "S-74",
+      "V-740",
+      "V-741",
+      "V-742"
+    ],
+    "routes": [
+      [
+        "ARR-13500",
+        "ARR-13502",
+        "ARR-13504",
+        "OUT-13499",
+        "OUT-13501",
+        "OUT-13503"
+      ]
+    ]
+  },
+  {
+    "kind": "mismatch",
+    "positive": false,
+    "hub": "S-75",
+    "members": [
+      "D-75",
+      "S-75",
+      "V-750",
+      "V-751",
+      "V-752",
+      "V-753"
+    ],
+    "routes": [
+      [
+        "ARR-13511",
+        "ARR-13513",
+        "ARR-13515",
+        "ARR-13517",
+        "OUT-13510",
+        "OUT-13512",
+        "OUT-13514",
+        "OUT-13516"
+      ]
+    ]
+  },
+  {
+    "kind": "mismatch",
+    "positive": false,
+    "hub": "S-76",
+    "members": [
+      "D-76",
+      "S-76",
+      "V-760",
+      "V-761"
+    ],
+    "routes": [
+      [
+        "ARR-13524",
+        "ARR-13526",
+        "OUT-13523",
+        "OUT-13525"
+      ]
+    ]
+  },
+  {
+    "kind": "mismatch",
+    "positive": false,
+    "hub": "S-77",
+    "members": [
+      "D-77",
+      "S-77",
+      "V-770",
+      "V-771",
+      "V-772"
+    ],
+    "routes": [
+      [
+        "ARR-13533",
+        "ARR-13535",
+        "ARR-13537",
+        "OUT-13532",
+        "OUT-13534",
+        "OUT-13536"
+      ]
+    ]
+  },
+  {
+    "kind": "mismatch",
+    "positive": false,
+    "hub": "S-78",
+    "members": [
+      "D-78",
+      "S-78",
+      "V-780",
+      "V-781",
+      "V-782",
+      "V-783"
+    ],
+    "routes": [
+      [
+        "ARR-13544",
+        "ARR-13546",
+        "ARR-13548",
+        "ARR-13550",
+        "OUT-13543",
+        "OUT-13545",
+        "OUT-13547",
+        "OUT-13549"
+      ]
+    ]
+  },
+  {
+    "kind": "mismatch",
+    "positive": false,
+    "hub": "S-79",
+    "members": [
+      "D-79",
+      "S-79",
+      "V-790",
+      "V-791"
+    ],
+    "routes": [
+      [
+        "ARR-13557",
+        "ARR-13559",
+        "OUT-13556",
+        "OUT-13558"
+      ]
+    ]
+  },
+  {
+    "kind": "tied",
+    "positive": false,
+    "hub": "S-80",
+    "members": [
+      "D-80",
+      "S-80",
+      "V-800",
+      "V-801"
+    ],
+    "routes": [
+      [
+        "ARR-13566",
+        "ARR-13568",
+        "OUT-13565",
+        "OUT-13567"
+      ]
+    ]
+  },
+  {
+    "kind": "tied",
+    "positive": false,
+    "hub": "S-81",
+    "members": [
+      "D-81",
+      "S-81",
+      "V-810",
+      "V-811",
+      "V-812"
+    ],
+    "routes": [
+      [
+        "ARR-13575",
+        "ARR-13577",
+        "ARR-13579",
+        "OUT-13574",
+        "OUT-13576",
+        "OUT-13578"
+      ]
+    ]
+  },
+  {
+    "kind": "tied",
+    "positive": false,
+    "hub": "S-82",
+    "members": [
+      "D-82",
+      "S-82",
+      "V-820",
+      "V-821",
+      "V-822",
+      "V-823"
+    ],
+    "routes": [
+      [
+        "ARR-13586",
+        "ARR-13588",
+        "ARR-13590",
+        "ARR-13592",
+        "OUT-13585",
+        "OUT-13587",
+        "OUT-13589",
+        "OUT-13591"
+      ]
+    ]
+  },
+  {
+    "kind": "tied",
+    "positive": false,
+    "hub": "S-83",
+    "members": [
+      "D-83",
+      "S-83",
+      "V-830",
+      "V-831"
+    ],
+    "routes": [
+      [
+        "ARR-13599",
+        "ARR-13601",
+        "OUT-13598",
+        "OUT-13600"
+      ]
+    ]
+  },
+  {
+    "kind": "tied",
+    "positive": false,
+    "hub": "S-84",
+    "members": [
+      "D-84",
+      "S-84",
+      "V-840",
+      "V-841",
+      "V-842"
+    ],
+    "routes": [
+      [
+        "ARR-13608",
+        "ARR-13610",
+        "ARR-13612",
+        "OUT-13607",
+        "OUT-13609",
+        "OUT-13611"
+      ]
+    ]
+  },
+  {
+    "kind": "tied",
+    "positive": false,
+    "hub": "S-85",
+    "members": [
+      "D-85",
+      "S-85",
+      "V-850",
+      "V-851",
+      "V-852",
+      "V-853"
+    ],
+    "routes": [
+      [
+        "ARR-13619",
+        "ARR-13621",
+        "ARR-13623",
+        "ARR-13625",
+        "OUT-13618",
+        "OUT-13620",
+        "OUT-13622",
+        "OUT-13624"
+      ]
+    ]
+  },
+  {
+    "kind": "tied",
+    "positive": false,
+    "hub": "S-86",
+    "members": [
+      "D-86",
+      "S-86",
+      "V-860",
+      "V-861"
+    ],
+    "routes": [
+      [
+        "ARR-13632",
+        "ARR-13634",
+        "OUT-13631",
+        "OUT-13633"
+      ]
+    ]
+  },
+  {
+    "kind": "tied",
+    "positive": false,
+    "hub": "S-87",
+    "members": [
+      "D-87",
+      "S-87",
+      "V-870",
+      "V-871",
+      "V-872"
+    ],
+    "routes": [
+      [
+        "ARR-13641",
+        "ARR-13643",
+        "ARR-13645",
+        "OUT-13640",
+        "OUT-13642",
+        "OUT-13644"
+      ]
+    ]
+  },
+  {
+    "kind": "tied",
+    "positive": false,
+    "hub": "S-88",
+    "members": [
+      "D-88",
+      "S-88",
+      "V-880",
+      "V-881",
+      "V-882",
+      "V-883"
+    ],
+    "routes": [
+      [
+        "ARR-13652",
+        "ARR-13654",
+        "ARR-13656",
+        "ARR-13658",
+        "OUT-13651",
+        "OUT-13653",
+        "OUT-13655",
+        "OUT-13657"
+      ]
+    ]
+  },
+  {
+    "kind": "tied",
+    "positive": false,
+    "hub": "S-89",
+    "members": [
+      "D-89",
+      "S-89",
+      "V-890",
+      "V-891"
+    ],
+    "routes": [
+      [
+        "ARR-13665",
+        "ARR-13667",
+        "OUT-13664",
+        "OUT-13666"
+      ]
+    ]
+  },
+  {
+    "kind": "reversed",
+    "positive": false,
+    "hub": "S-90",
+    "members": [
+      "D-90",
+      "S-90",
+      "V-900",
+      "V-901"
+    ],
+    "routes": [
+      [
+        "ARR-13674",
+        "ARR-13676",
+        "OUT-13673",
+        "OUT-13675"
+      ]
+    ]
+  },
+  {
+    "kind": "reversed",
+    "positive": false,
+    "hub": "S-91",
+    "members": [
+      "D-91",
+      "S-91",
+      "V-910",
+      "V-911",
+      "V-912"
+    ],
+    "routes": [
+      [
+        "ARR-13683",
+        "ARR-13685",
+        "ARR-13687",
+        "OUT-13682",
+        "OUT-13684",
+        "OUT-13686"
+      ]
+    ]
+  },
+  {
+    "kind": "reversed",
+    "positive": false,
+    "hub": "S-92",
+    "members": [
+      "D-92",
+      "S-92",
+      "V-920",
+      "V-921",
+      "V-922",
+      "V-923"
+    ],
+    "routes": [
+      [
+        "ARR-13694",
+        "ARR-13696",
+        "ARR-13698",
+        "ARR-13700",
+        "OUT-13693",
+        "OUT-13695",
+        "OUT-13697",
+        "OUT-13699"
+      ]
+    ]
+  },
+  {
+    "kind": "reversed",
+    "positive": false,
+    "hub": "S-93",
+    "members": [
+      "D-93",
+      "S-93",
+      "V-930",
+      "V-931"
+    ],
+    "routes": [
+      [
+        "ARR-13707",
+        "ARR-13709",
+        "OUT-13706",
+        "OUT-13708"
+      ]
+    ]
+  },
+  {
+    "kind": "reversed",
+    "positive": false,
+    "hub": "S-94",
+    "members": [
+      "D-94",
+      "S-94",
+      "V-940",
+      "V-941",
+      "V-942"
+    ],
+    "routes": [
+      [
+        "ARR-13716",
+        "ARR-13718",
+        "ARR-13720",
+        "OUT-13715",
+        "OUT-13717",
+        "OUT-13719"
+      ]
+    ]
+  },
+  {
+    "kind": "reversed",
+    "positive": false,
+    "hub": "S-95",
+    "members": [
+      "D-95",
+      "S-95",
+      "V-950",
+      "V-951",
+      "V-952",
+      "V-953"
+    ],
+    "routes": [
+      [
+        "ARR-13727",
+        "ARR-13729",
+        "ARR-13731",
+        "ARR-13733",
+        "OUT-13726",
+        "OUT-13728",
+        "OUT-13730",
+        "OUT-13732"
+      ]
+    ]
+  },
+  {
+    "kind": "reversed",
+    "positive": false,
+    "hub": "S-96",
+    "members": [
+      "D-96",
+      "S-96",
+      "V-960",
+      "V-961"
+    ],
+    "routes": [
+      [
+        "ARR-13740",
+        "ARR-13742",
+        "OUT-13739",
+        "OUT-13741"
+      ]
+    ]
+  },
+  {
+    "kind": "reversed",
+    "positive": false,
+    "hub": "S-97",
+    "members": [
+      "D-97",
+      "S-97",
+      "V-970",
+      "V-971",
+      "V-972"
+    ],
+    "routes": [
+      [
+        "ARR-13749",
+        "ARR-13751",
+        "ARR-13753",
+        "OUT-13748",
+        "OUT-13750",
+        "OUT-13752"
+      ]
+    ]
+  },
+  {
+    "kind": "reversed",
+    "positive": false,
+    "hub": "S-98",
+    "members": [
+      "D-98",
+      "S-98",
+      "V-980",
+      "V-981",
+      "V-982",
+      "V-983"
+    ],
+    "routes": [
+      [
+        "ARR-13760",
+        "ARR-13762",
+        "ARR-13764",
+        "ARR-13766",
+        "OUT-13759",
+        "OUT-13761",
+        "OUT-13763",
+        "OUT-13765"
+      ]
+    ]
+  },
+  {
+    "kind": "reversed",
+    "positive": false,
+    "hub": "S-99",
+    "members": [
+      "D-99",
+      "S-99",
+      "V-990",
+      "V-991"
+    ],
+    "routes": [
+      [
+        "ARR-13773",
+        "ARR-13775",
+        "OUT-13772",
+        "OUT-13774"
+      ]
+    ]
+  }
+]

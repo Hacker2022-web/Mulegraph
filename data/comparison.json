@@ -1,0 +1,65 @@
+{
+  "seeds": [
+    2901,
+    2902,
+    2903,
+    2904,
+    2905
+  ],
+  "sample": {
+    "transfers": 2486,
+    "accounts": 2622,
+    "networks": 400,
+    "positives": 140,
+    "splits": 100,
+    "new_flow_cases": 100
+  },
+  "v1": {
+    "top20": {
+      "reviews": 100,
+      "tp": 69,
+      "fp": 31,
+      "fn": 71,
+      "splits_found": 29,
+      "legacy_found": 40,
+      "false_settlements": 6,
+      "precision": 0.69,
+      "recall": 0.4929
+    },
+    "threshold40": {
+      "reviews": 80,
+      "tp": 60,
+      "fp": 20,
+      "fn": 80,
+      "splits_found": 20,
+      "legacy_found": 40,
+      "false_settlements": 0,
+      "precision": 0.75,
+      "recall": 0.4286
+    }
+  },
+  "v2": {
+    "top20": {
+      "reviews": 100,
+      "tp": 74,
+      "fp": 26,
+      "fn": 66,
+      "splits_found": 34,
+      "legacy_found": 40,
+      "false_settlements": 6,
+      "precision": 0.74,
+      "recall": 0.5286
+    },
+    "threshold40": {
+      "reviews": 160,
+      "tp": 120,
+      "fp": 40,
+      "fn": 20,
+      "splits_found": 80,
+      "legacy_found": 40,
+      "false_settlements": 20,
+      "precision": 0.75,
+      "recall": 0.8571
+    }
+  }
+}

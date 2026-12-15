@@ -6,7 +6,7 @@ test('explore evidence, change depth, open a neighbor, review, export and reload
 }) => {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
-  await page.goto('/')
+  await page.goto('/?demo=classic')
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   const dialog = page.getByRole('dialog')
   await expect(page.locator('.identity')).toContainText('ACC-1042')
@@ -75,13 +75,13 @@ test('mobile CSV validation and analysis work with previously unseen account IDs
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   await page.locator('.source').click()
   await page.getByText('Restore demo').click()
-  await expect(page.locator('.identity')).toContainText('ACC-1042')
+  await expect(page.locator('.identity')).toContainText('ACC-4100')
 })
 
 test('rotate in 3D, zoom, reset, replay, pause and step the real ledger', async ({ page }) => {
   const errors = []
   page.on('pageerror', (err) => errors.push(err.message))
-  await page.goto('/')
+  await page.goto('/?demo=classic')
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   const node = page.getByRole('button', { name: 'Inspect ACC-7821' })
   const canvas = page.locator('canvas')
@@ -133,7 +133,7 @@ test('rotate in 3D, zoom, reset, replay, pause and step the real ledger', async 
 test('delay changes the loop, score, case export and review scope, then restores', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/?demo=classic')
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   await click('Simulate a delay')
   await expect(page.getByRole('dialog')).toContainText('TX-012008')
@@ -174,7 +174,7 @@ test('delay changes the loop, score, case export and review scope, then restores
 test('a delayed payment beyond the current hop filter stays available for inspection', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/?demo=classic')
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   await page.getByLabel('Network depth').selectOption('1')
   await expect(page.locator('.node')).toHaveCount(8)
@@ -210,7 +210,7 @@ test('a compact touch display keeps controls clear and supports reduced motion',
     reducedMotion: 'reduce',
   })
   const tap = (name) => page.getByRole('button', { name, exact: true }).tap()
-  await page.goto('/')
+  await page.goto('/?demo=classic')
   await expect(page.locator('.node')).toHaveCount(17)
   const width = page.viewportSize().width
   const rect = async (name) => page.getByRole('button', { name, exact: true }).boundingBox()
@@ -239,7 +239,7 @@ test('select a directed curve and use the keyboard to move and restore the camer
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/')
+  await page.goto('/?demo=classic')
   const inspect = (id) => page.getByRole('button', { name: 'Inspect ' + id, exact: true })
   await expect(inspect('ACC-7821')).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
@@ -275,7 +275,7 @@ test('audio starts on replay, follows payments and honors mute across reloads', 
       return start.apply(this, args)
     }
   })
-  await page.goto('/')
+  await page.goto('/?demo=classic')
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   await page.locator('.signal').first().click()
   const tones = () => page.evaluate(() => window.tones)

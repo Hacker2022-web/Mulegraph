@@ -130,6 +130,23 @@ export function isolate(detail, path) {
   }
 }
 
+function branchLayout(flow) {
+  const positions = new Map()
+  const start = flow.funding ? -2.35 : -4.5
+  if (flow.funding) positions.set(flow.path[0].src, point(-5, 0, -1))
+  positions.set(flow.splitter, point(start, 0, 0))
+  positions.set(flow.sink, point(4.7, 0, 0))
+  const byId = new Map(flow.path.map((t) => [t.id, t]))
+  flow.branches.forEach((ids, row) => {
+    const y = 2.25 - (4.5 * row) / (flow.branches.length - 1)
+    ids.slice(1).forEach((id, col) => {
+      const x = start + ((4.7 - start) * (col + 1)) / ids.length
+      positions.set(byId.get(id).src, point(x, y, y * 0.8))
+    })
+  })
+  return positions
+}
+
 function routeLayout(detail) {
   const path = detail.timeline
   const ids = [path[0].src, ...path.map((e) => e.dst)]
@@ -151,13 +168,71 @@ function routeLayout(detail) {
   )
 }
 
-export function networkModel(detail, accounts, isolated, scenario) {
+// Give a collection followed by a return and a split its own lanes.
+// If a case has another shape, use the general network layout.
+function linkedLayout(detail, flow) {
+  const loop = flow.leadIn.slice(1 - flow.loopLength)
+  const payers = flow.leadIn.slice(0, 1 - flow.loopLength)
+  if (
+    loop.length !== 2 ||
+    payers.length < 2 ||
+    payers.length > 6 ||
+    payers.some((t) => t.dst !== flow.splitter) ||
+    flow.branches.length !== 2 ||
+    flow.branches.some((b) => b.length !== 2)
+  )
+    return layout(detail)
+  const via = flow.branches.map((b) => flow.path.find((t) => t.id === b[0]).dst)
+  const positions = new Map([
+    [flow.splitter, point(-1.25, -0.45, 0.7)],
+    [loop[0].dst, point(-1.72, 2.06, -1.4)],
+    [loop[1].dst, point(1.22, 2.3, 1.8)],
+    [via[0], point(1.85, 0.22, -1.1)],
+    [via[1], point(1.36, -2.32, 1.55)],
+    [flow.sink, point(4.62, -0.85, 0.25)],
+  ])
+  payers.forEach((t, i) => {
+    const y = 2.58 - (i * 5.25) / (payers.length - 1)
+    positions.set(t.src, point(-4.1 + 0.08 * y * y, y, -y * 0.77))
+  })
+  if (
+    positions.size !== payers.length + 6 ||
+    [...positions.keys()].some((id) => !Object.hasOwn(detail.depth, id))
+  )
+    return layout(detail)
+  const rest = Object.keys(detail.depth).filter((id) => !positions.has(id))
+  rest.sort((a, b) => {
+    const position = (id) =>
+      payers.findIndex((t) =>
+        detail.edges.some(
+          (e) => (e.src === id && e.dst === t.src) || (e.dst === id && e.src === t.src),
+        ),
+      )
+    return position(a) - position(b)
+  })
+  rest.forEach((id, i) =>
+    positions.set(
+      id,
+      point(-5.65, 2.66 - (i * 5.32) / Math.max(1, rest.length - 1), 1.65 * Math.cos(i)),
+    ),
+  )
+  return positions
+}
+
+export function networkModel(detail, accounts, isolated, scenario, linked) {
   const baseline = scenario?.anchor
   const sameSet =
     baseline?.id === detail.id &&
     Object.keys(detail.depth).length === Object.keys(baseline.depth).length &&
     Object.keys(detail.depth).every((id) => baseline.depth[id] === detail.depth[id])
-  const coords = isolated ? routeLayout(detail) : layout(sameSet ? baseline : detail)
+  const sequence = isolated ? isolated.joined && isolated : linked
+  const coords = sequence
+    ? linkedLayout(detail, sequence)
+    : isolated?.branches
+      ? branchLayout(isolated)
+      : isolated
+        ? routeLayout(detail)
+        : layout(sameSet ? baseline : detail)
   const nodes = [...coords].map(([id, position]) => {
     const depth = detail.depth[id]
     const risk = tier(accounts[id])
@@ -165,24 +240,31 @@ export function networkModel(detail, accounts, isolated, scenario) {
     return {
       id,
       depth,
+      branch: !!isolated?.branches,
       position,
       risk,
       score: accounts[id].risk,
       delta,
       size: !depth
         ? 28
-        : depth === 1
-          ? risk === 'High'
-            ? 17
-            : risk === 'Medium'
-              ? 13
-              : 11
-          : risk === 'Low'
-            ? 6
-            : 8,
+        : isolated?.branches
+          ? id === isolated.sink
+            ? 23
+            : 15
+          : depth === 1
+            ? risk === 'High'
+              ? 17
+              : risk === 'Medium'
+                ? 13
+                : 11
+            : risk === 'Low'
+              ? 6
+              : 8,
     }
   })
-  const ring = detail.signals.find((s) => s.name === 'Circular flow')?.path || []
+  const ring = sequence
+    ? [...sequence.leadIn, ...sequence.path]
+    : detail.signals.find((s) => s.name === 'Circular flow')?.path || []
   const ledger = new Map()
   detail.timeline.forEach((e, i) => {
     const pair = e.src + '>' + e.dst
@@ -192,7 +274,7 @@ export function networkModel(detail, accounts, isolated, scenario) {
   const edges = detail.edges.map((e) => {
     const a = coords.get(e.src),
       b = coords.get(e.dst)
-    const trace = isolated || ring.some((t) => t.src === e.src && t.dst === e.dst)
+    const trace = !!isolated || ring.some((t) => t.src === e.src && t.dst === e.dst)
     const control = a.clone().lerp(b, 0.5)
     const dx = b.x - a.x,
       dy = b.y - a.y
@@ -200,8 +282,11 @@ export function networkModel(detail, accounts, isolated, scenario) {
     if (reverse) {
       const normal = new Vector3(-dy, dx, 0).normalize().multiplyScalar(1.25)
       control.add(normal)
+    } else if (sequence) {
+      control.y += 0.14
+      control.z -= 0.4
     } else if (isolated) {
-      control.y += 0.78
+      control.y += isolated?.branches ? 0.18 : 0.78
       control.z -= 0.5
     } else if (trace) {
       // Bend the three return legs away from the centre of the loop.

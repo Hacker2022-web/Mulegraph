@@ -282,7 +282,7 @@ export function Import({ load, reset }) {
         Use synthetic or de-identified INR transfers. The local server keeps one imported batch in
         memory. Importing another replaces it.
       </p>
-      <a href="/api/sample.csv" download="transactions.csv">
+      <a href="/api/sample.csv" download="network.csv">
         <FileSpreadsheet size={17} /> Download sample CSV
       </a>
       <pre>

@@ -9,6 +9,7 @@ export const signals = {
   'Circular flow': [Repeat2, 'Circular transactions'],
   'Rapid movement': [Zap, 'Rapid fund movement'],
   Layering: [Layers3, 'Multi-hop layering'],
+  'Split and merge': [GitMerge, 'Split and merge'],
   'Mule pattern': [GitMerge, 'Possible mule activity'],
 }
 export const shortDate = (t) =>

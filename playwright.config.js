@@ -1,6 +1,8 @@
 import { defineConfig } from '@playwright/test'
 export default defineConfig({
   testDir: './tests',
+  // Imports and timing experiments share one in-memory analyst session.
+  workers: 1,
   use: { baseURL: 'http://127.0.0.1:8011' },
   webServer: {
     command:

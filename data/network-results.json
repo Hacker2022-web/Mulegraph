@@ -1,0 +1,95 @@
+{
+  "sha256": "59952d75d98f3d36ce893a3014125db1ab965e1afb7522ee29d3d7823a94a897",
+  "transfers": 50000,
+  "accounts": 7037,
+  "communities": 177,
+  "riskBands": {
+    "Low": 6912,
+    "Medium": 93,
+    "High": 32
+  },
+  "cycles": 18,
+  "flows": 62,
+  "checks": {
+    "combined": {
+      "positive": true,
+      "total": 10,
+      "v1": 10,
+      "v2": 10,
+      "exact": 10,
+      "routes": 10
+    },
+    "split": {
+      "positive": true,
+      "total": 10,
+      "v1": 0,
+      "v2": 10,
+      "exact": 10,
+      "routes": 10
+    },
+    "multi-hop": {
+      "positive": true,
+      "total": 10,
+      "v1": 10,
+      "v2": 10,
+      "exact": 10,
+      "routes": 10
+    },
+    "repeated": {
+      "positive": true,
+      "total": 10,
+      "v1": 0,
+      "v2": 10,
+      "exact": 20,
+      "routes": 20
+    },
+    "slow": {
+      "positive": true,
+      "total": 10,
+      "v1": 0,
+      "v2": 0,
+      "exact": 0,
+      "routes": 10
+    },
+    "settlement": {
+      "positive": false,
+      "total": 10,
+      "v1": 0,
+      "v2": 10,
+      "exact": 10,
+      "routes": 10
+    },
+    "different sinks": {
+      "positive": false,
+      "total": 10,
+      "v1": 0,
+      "v2": 0,
+      "exact": 0,
+      "routes": 10
+    },
+    "mismatch": {
+      "positive": false,
+      "total": 10,
+      "v1": 0,
+      "v2": 0,
+      "exact": 0,
+      "routes": 10
+    },
+    "tied": {
+      "positive": false,
+      "total": 10,
+      "v1": 0,
+      "v2": 0,
+      "exact": 0,
+      "routes": 10
+    },
+    "reversed": {
+      "positive": false,
+      "total": 10,
+      "v1": 0,
+      "v2": 0,
+      "exact": 0,
+      "routes": 10
+    }
+  }
+}

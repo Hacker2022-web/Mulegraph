@@ -2,6 +2,7 @@
 
 import csv
 import hashlib
+import json
 from dataclasses import replace
 from io import StringIO
 from operator import attrgetter
@@ -16,14 +17,18 @@ from engine import Network, parse
 from generate import DATA
 
 app = FastAPI(title="MuleGraph")
-demo = Network(parse((DATA / "transactions.csv").read_bytes()))
+ledger = (DATA / "network.csv").read_bytes()
+demo = Network(parse(ledger))
+classic = Network(parse((DATA / "transactions.csv").read_bytes()))
+samples = {"demo": demo, "network": demo, "flows": demo, "classic": classic}
+audit = json.loads((DATA / "network-results.json").read_text())
 uploaded = {}
 scenario = {}
 busy = Lock()
 
 
 def batch(key):
-    network = demo if key == "demo" else uploaded.get(key) or scenario.get(key)
+    network = samples.get(key) or uploaded.get(key) or scenario.get(key)
     if network is None:
         raise HTTPException(
             404, "Batch expired. Reimport the CSV or switch to the demo."
@@ -32,13 +37,22 @@ def batch(key):
 
 
 @app.get("/api/demo")
+@app.get("/api/flows")
 def sample():
-    return demo.summary()
+    result = {"key": "network", **demo.summary()}
+    if hashlib.sha256(ledger).hexdigest() == audit["sha256"]:
+        result["audit"] = audit
+    return result
+
+
+@app.get("/api/classic")
+def original():
+    return {"key": "classic", **classic.summary()}
 
 
 @app.get("/api/sample.csv")
 def download():
-    return Response((DATA / "transactions.csv").read_bytes(), media_type="text/csv")
+    return Response(ledger, media_type="text/csv")
 
 
 def analyze(payload):

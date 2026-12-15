@@ -29,6 +29,8 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
 import './palette.css'
 import './style.css'
 import Graph from './Graph'
+import { Ledger, Examples, CommunityMap } from './Ledger'
+import { FlowInspector, FlowList } from './Flows'
 import {
   api,
   groupName,
@@ -52,7 +54,19 @@ function hint(s) {
   return 'Multiple senders within 30 min'
 }
 
-function Inspector({ a, detail, open, review, group, select, flagged, scenario, exportCase }) {
+function Inspector({
+  related,
+  replay,
+  a,
+  detail,
+  open,
+  review,
+  group,
+  select,
+  flagged,
+  scenario,
+  exportCase,
+}) {
   const [copied, setCopied] = useState(false)
   const index = flagged.findIndex((row) => row.id === a.id)
   function next(n) {
@@ -115,7 +129,7 @@ function Inspector({ a, detail, open, review, group, select, flagged, scenario, 
         <button className={'score ' + tier(a)} onClick={() => open('score')}>
           <div className="spread">
             <span className="risk-label">
-              Risk score <Info />
+              Account risk <Info />
             </span>
             <span className="badge">
               <i />
@@ -171,7 +185,39 @@ function Inspector({ a, detail, open, review, group, select, flagged, scenario, 
               </button>
             )
           })}
-          {!detail.signals.length && (
+          {related.length > 0 && (
+            <button
+              className="signal linked-flow"
+              onClick={() =>
+                related.length === 1 ? replay(related[0], !!related[0].leadIn) : open('related')
+              }
+            >
+              <Play />
+              <div>
+                <b>
+                  {related.length > 1
+                    ? 'View ' + related.length + ' flow cases'
+                    : related[0].leadIn
+                      ? 'Replay linked sequence'
+                      : 'Replay split and merge'}
+                </b>
+                <small>
+                  {related.length > 1
+                    ? 'Split and merge'
+                    : related[0].leadIn
+                      ? related[0].leadIn.length +
+                        related[0].path.length +
+                        ' transfers · includes split and merge'
+                      : related[0].branches.length +
+                        ' branches · ' +
+                        money(related[0].received) +
+                        ' received'}
+                </small>
+              </div>
+              <ChevronRight />
+            </button>
+          )}
+          {!detail.signals.length && !related.length && (
             <p>
               No matching transfer patterns. Open the risk score for model and association points.
             </p>
@@ -329,6 +375,7 @@ function App() {
   const [reviews, setReviews] = useState({})
   const [error, setError] = useState('')
   const [scenario, setScenario] = useState(null)
+  const [replayId, setReplayId] = useState(0)
   const [isolated, setIsolated] = useState(null)
   const [full, setFull] = useState(false)
   const [mode, setMode] = useState('space')
@@ -355,14 +402,25 @@ function App() {
     setHops(depth)
     setScenario(null)
     setDetail(null)
-    select(selected || (key === 'demo' ? 'ACC-1042' : result.accounts[0].id))
+    select(selected || result.accounts[0].id)
   }
-  function demo() {
-    api('demo')
-      .then((d) => load(d, 'transactions.csv'))
+  function demo(initial = false) {
+    const params = new URLSearchParams(location.search)
+    const classic = initial && params.get('demo') === 'classic'
+    api(classic ? 'classic' : 'demo')
+      .then((d) => {
+        const link = initial && d.accounts.find((a) => a.id === params.get('account'))
+        load(
+          d,
+          classic ? 'transactions.csv' : 'network.csv',
+          link?.id || (classic ? 'ACC-1042' : 'ACC-4100'),
+        )
+      })
       .catch((e) => setError(e.message))
   }
-  useEffect(demo, [])
+  useEffect(() => {
+    demo(true)
+  }, [])
   useEffect(() => {
     if (!data) return
     let ignore = false
@@ -415,15 +473,30 @@ function App() {
   }, [data])
   function reset() {
     load(scenario.original, data.name, current, hops)
+    if (scenario.flow?.splitter === current) setIsolated(scenario.flow)
   }
   if (!data) return <div className="loading">{error || 'Loading network…'}</div>
   const a = accounts[current],
     ready = detail?.id === current
+  const related = data.flows.filter((f) =>
+    f.path.some((t) => t.src === current || t.dst === current),
+  )
+  const band = ['High', 'Medium', 'Low'].includes(filter) ? filter : null
   const review = Object.hasOwn(reviews, current) ? reviews[current] : null
   const close = () => open(null)
-  function replay(s) {
+  function replay(s, joined = false) {
     unlockAudio()
-    if (!s.path.some((t) => t.src === current || t.dst === current)) setCurrent(s.path[0].src)
+    if (s.branches) {
+      go(0)
+      setCurrent(s.splitter)
+      const flow = data.flows.find((f) => f.branches[0][0] === s.branches[0][0])
+      s =
+        joined && flow.leadIn
+          ? { ...flow, joined: true, path: [...flow.leadIn, ...flow.path] }
+          : flow
+    } else if (!s.path.some((t) => t.src === current || t.dst === current))
+      setCurrent(s.path[0].src)
+    setReplayId((id) => id + 1)
     setIsolated(s)
     close()
     window.scrollTo(0, 0)
@@ -435,6 +508,7 @@ function App() {
     changed.sort((a, b) => change(b) - change(a))
     setScenario({
       base: accounts,
+      flow: isolated?.branches ? isolated : null,
       payment,
       transaction: payment.id,
       minutes,
@@ -465,6 +539,9 @@ function App() {
           simulation: scenario
             ? {
                 originalBatch: scenario.original.key,
+                originalFlow: scenario.flow,
+                originalFlowCount: scenario.original.flowTotal,
+                simulatedFlowCount: data.flowTotal,
                 delayMinutes: scenario.minutes,
                 transaction: scenario.transaction,
                 originalTransfer: scenario.payment,
@@ -482,6 +559,7 @@ function App() {
           hops,
           detail,
           replay: isolated,
+          relatedFlows: related,
           notice:
             'Prioritization only. Temporal paths do not prove identity of funds. Up to 100 recent account events, 500 local replay events and 100 events per example signal.',
         },
@@ -492,7 +570,13 @@ function App() {
   }
   const start = shortDate(data.start),
     end = shortDate(data.end)
-  const scope = filter === 'flagged' ? 'Flagged accounts' : filter ? groupName(filter) : null
+  const scope = band
+    ? band + ' risk accounts'
+    : filter === 'flagged'
+      ? 'Flagged accounts'
+      : filter
+        ? groupName(filter)
+        : null
   const items =
     tab === 2
       ? groups
@@ -500,9 +584,11 @@ function App() {
         ? data.accounts.filter((a) => Object.hasOwn(reviews, a.id))
         : filter === 'flagged'
           ? flagged
-          : filter
-            ? data.accounts.filter((a) => a.group === filter)
-            : data.accounts
+          : band
+            ? data.accounts.filter((a) => tier(a) === band)
+            : filter
+              ? data.accounts.filter((a) => a.group === filter)
+              : data.accounts
   return (
     <>
       <nav className="top">
@@ -517,6 +603,9 @@ function App() {
               {label}
             </button>
           ))}
+          <button className="flow-tab" aria-label="Flow cases" onClick={() => open('flows')}>
+            Flow cases{data.flowTotal > 0 && <b>{number(data.flowTotal)}</b>}
+          </button>
         </div>
         <div className="right">
           <button
@@ -525,8 +614,10 @@ function App() {
             onClick={() => open('upload')}
           >
             <Database />
-            {data.key === 'demo' ? (
+            {data.key === 'network' ? (
               'Synthetic demo'
+            ) : data.key === 'classic' ? (
+              'Original ledger'
             ) : scenario ? (
               'Simulation'
             ) : (
@@ -551,14 +642,19 @@ function App() {
           </button>
         </div>
       </nav>
+      <Ledger {...{ data, groups, go, open }} />
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
-      {(data.dense > 0 || data.limited > 0) && (
+      {(data.dense > 0 || data.limited > 0 || data.flowLimited > 0) && (
         <div className="warn" role="status">
           <CircleAlert />
+          {!!data.flowLimited &&
+            'Flow search capped for ' +
+              number(data.flowLimited) +
+              ' transfers. Some branches may be missing. '}
           {!!data.dense &&
             'Collector checks use up to 100 events per window on ' +
               number(data.dense) +
@@ -578,12 +674,14 @@ function App() {
                   data.key,
                   a.id,
                   hops,
+                  replayId,
                   isolated?.name || 'all',
                   isolated?.path.map((t) => t.id).join(':'),
                 ].join(':')}
                 {...{
                   detail,
                   accounts,
+                  linked: related.find((f) => f.splitter === current && f.leadIn),
                   select,
                   hops,
                   setHops,
@@ -607,10 +705,28 @@ function App() {
                 onFlagged={() => go(1, 'flagged')}
                 openGroup={(g) => go(1, g)}
               />
-              <Inspector
-                {...{ a, detail, open, review, select, flagged, scenario, exportCase }}
-                group={(g) => go(1, g)}
-              />
+              {isolated?.branches ? (
+                <FlowInspector
+                  flow={isolated}
+                  {...{ open, exportCase, select, accounts, replay }}
+                />
+              ) : (
+                <Inspector
+                  {...{
+                    a,
+                    detail,
+                    open,
+                    review,
+                    select,
+                    flagged,
+                    scenario,
+                    exportCase,
+                    related,
+                    replay,
+                  }}
+                  group={(g) => go(1, g)}
+                />
+              )}
             </>
           ) : (
             <div className="loading">{error || 'Building network…'}</div>
@@ -635,9 +751,15 @@ function App() {
             )}
           </div>
           {filter && (
-            <button className="textbtn back" onClick={() => go(filter === 'flagged' ? 1 : 2)}>
-              <ChevronLeft /> All {filter === 'flagged' ? 'accounts' : 'communities'}
+            <button
+              className="textbtn back"
+              onClick={() => go(filter === 'flagged' || band ? 1 : 2)}
+            >
+              <ChevronLeft /> All {filter === 'flagged' || band ? 'accounts' : 'communities'}
             </button>
+          )}
+          {tab === 2 && (
+            <CommunityMap accounts={data.accounts} groups={groups} inspect={(g) => go(1, g)} />
           )}
           <Directory
             key={tab + '-' + filter}
@@ -648,9 +770,11 @@ function App() {
                   ? 'Reviewed accounts'
                   : filter === 'flagged'
                     ? 'Review queue'
-                    : filter
-                      ? 'Community members'
-                      : 'All accounts'
+                    : band
+                      ? 'Accounts'
+                      : filter
+                        ? 'Community members'
+                        : 'All accounts'
             }
             items={items}
             communities={tab === 2}
@@ -661,6 +785,37 @@ function App() {
             Risk scores prioritize human review. They do not establish wrongdoing.
           </p>
         </main>
+      )}
+      {modal === 'examples' && (
+        <Modal wide title="Test cases" close={close}>
+          <Examples accounts={accounts} select={select} audit={data.audit} />
+        </Modal>
+      )}
+      {(modal === 'flows' || modal === 'related') && (
+        <Modal wide title="Flow cases" close={close}>
+          <FlowList data={data} replay={replay} initial={modal === 'related' ? current : ''} />
+        </Modal>
+      )}
+      {modal === 'flow-evidence' && isolated?.branches && (
+        <Modal wide title="Split and merge evidence" close={close}>
+          <p>
+            Each branch forwards 90–105% of its starting amount. Only the first and last payments on
+            each branch count toward the split and merge totals. A prior credit provides context and
+            cannot prove the source of funds.
+          </p>
+          {isolated.joined && (
+            <p>
+              The earlier events share transfer IDs with the return loop and the split. The split
+              duration starts at the first branch payment.
+            </p>
+          )}
+          <Evidence events={isolated.path} select={select} />
+          <p>
+            Review priority starts at 40. A matching prior credit adds 15, a repeated sender and
+            destination adds 10, and a destination with at least 20 credits subtracts 15. Account
+            risk scores are independent.
+          </p>
+        </Modal>
       )}
       {modal === 'impact' && scenario && (
         <Modal wide title="Simulation impact" close={close}>
@@ -684,6 +839,10 @@ function App() {
             {scenario.transaction} moved from {moment(scenario.payment.time)} to{' '}
             {moment(scenario.payment.time + scenario.minutes * 60)} UTC. The simulation uses the
             original communities and fitted anomaly model.
+          </p>
+          <p>
+            Split-and-merge cases across the batch went from {scenario.original.flowTotal} to{' '}
+            {data.flowTotal}.
           </p>
           {ready && !detail.timeline.some((t) => t.id === scenario.transaction) && (
             <p className="impact">
@@ -780,7 +939,7 @@ function App() {
       )}
       {modal === 'upload' && (
         <Modal title="Import transactions" close={close}>
-          <Import load={load} reset={demo} />
+          <Import load={load} reset={() => demo()} />
         </Modal>
       )}
       {modal === 'review' && ready && (
@@ -826,6 +985,11 @@ function App() {
             follows the payment and a chime marks its arrival.
           </p>
           <p>
+            Flow cases lists transfers that split across two to four branches and converge again
+            within 30 minutes. Check existing flagged accounts first. Replay additional cases here,
+            inspect the exact payments or use Test cases in the built-in ledger for examples.
+          </p>
+          <p>
             Use What if to delay a transfer in a temporary copy and recalculate scores. Signed
             numbers beside IDs show the change in risk points. Click the simulation summary to
             compare affected accounts. Restore original returns to the unchanged batch.
@@ -858,6 +1022,10 @@ function App() {
                 ))}
             </div>
           )}
+          <p>
+            Account risk prioritizes review. The score is not a probability of fraud or a measure of
+            accuracy. Flow priority is calculated separately.
+          </p>
           {detail.signals.map((s) => (
             <p className="spread" key={s.name}>
               {signals[s.name][1]}
@@ -899,6 +1067,14 @@ function App() {
             <Play />
             Replay path
           </button>
+          {!scenario && (
+            <button
+              className="bordered replay delay-first"
+              onClick={() => open({ delay: modal.path[0] })}
+            >
+              Delay first transfer
+            </button>
+          )}
         </Modal>
       )}
     </>

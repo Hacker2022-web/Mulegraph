@@ -461,7 +461,7 @@ export function makeStage(canvas, model, backdrop, labels) {
         hovered ||
         main ||
         (showIds &&
-          (!small || (node.depth <= 1 && (node.r > 8 || node.delta))) &&
+          (!small || node.branch || (node.depth <= 1 && (node.r > 8 || node.delta))) &&
           (!focus || neighbors.has(node.id)))
       const point =
         show &&

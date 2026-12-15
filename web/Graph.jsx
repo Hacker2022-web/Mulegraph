@@ -328,7 +328,7 @@ function Playback({
         <div className="row">
           {isolated ? (
             <button onClick={exit} className="path-scope" title="Return to neighborhood">
-              {signals[isolated.name][1]} <X />
+              {isolated.joined ? 'Linked sequence' : signals[isolated.name][1]} <X />
             </button>
           ) : (
             <b>Transfer replay</b>
@@ -453,6 +453,7 @@ function Playback({
 
 export default function Graph({
   detail,
+  linked,
   accounts,
   select,
   hops,
@@ -481,8 +482,8 @@ export default function Graph({
   const [settings, setSettings] = useState(false)
   const graph = useMemo(() => isolate(detail, isolated?.path), [detail, isolated])
   const model = useMemo(
-    () => networkModel(graph, accounts, !!isolated, scenario),
-    [graph, accounts, isolated, scenario],
+    () => networkModel(graph, accounts, isolated, scenario, linked),
+    [graph, accounts, isolated, scenario, linked],
   )
   const backdrop = useMemo(() => distantNetwork(data.context, accounts), [data, accounts])
   const flat = mode === 'flat'
@@ -497,6 +498,17 @@ export default function Graph({
       ? delayedIndex
       : events.findIndex((t) => t.id === detail.signals[0]?.path[0].id)
   const [index, setIndex] = useState(Math.max(0, start))
+  const stageLabel =
+    isolated?.joined &&
+    (index <= isolated.leadIn.length - isolated.loopLength
+      ? 'Collection'
+      : index <= isolated.leadIn.length
+        ? 'Circular return'
+        : events[index].src === isolated.splitter
+          ? 'Split'
+          : events[index].dst === isolated.sink
+            ? 'Merge'
+            : 'Onward transfer')
   const [playing, setPlaying] = useState(!!isolated)
   const [speed, setSpeed] = useState(1)
   const [audible, setAudible] = useState(soundEnabled)
@@ -587,35 +599,53 @@ export default function Graph({
         />
         <header className="map-head">
           <div className="map-title">
-            <h1>Transaction network</h1>
-            <div
-              className={
-                'summary' +
-                (data.count > 99999 ||
-                flagged > 999 ||
-                data.cycles > 999 ||
-                data.accounts.length > 99999
-                  ? ' long'
-                  : '')
-              }
-            >
-              <span>{number(data.accounts.length)} accounts</span>
-              <i />
-              <span>{number(data.count)} transfers</span>
-              <i />
-              <button
-                onClick={() => {
-                  setFull(false)
-                  onFlagged()
-                }}
+            <h1>
+              {isolated?.joined
+                ? stageLabel
+                : isolated?.branches
+                  ? 'Split and merge'
+                  : 'Transaction network'}
+            </h1>
+            {isolated?.branches ? (
+              <div className="summary flow-summary">
+                <span>{isolated.branches.length} branches</span>
+                <i />
+                <span>{events.length} transfers</span>
+                <i />
+                <span>{money(isolated.sent)} split</span>
+                <i />
+                <span>{money(isolated.received)} received</span>
+              </div>
+            ) : (
+              <div
+                className={
+                  'summary' +
+                  (data.count > 99999 ||
+                  flagged > 999 ||
+                  data.cycles > 999 ||
+                  data.accounts.length > 99999
+                    ? ' long'
+                    : '')
+                }
               >
-                {number(flagged)} flagged
-              </button>
-              <i />
-              <button aria-label="Circular paths" onClick={() => showModal('paths')}>
-                {number(data.cycles)} circular paths
-              </button>
-            </div>
+                <span>{model.nodes.length} in view</span>
+                <i />
+                <span>{number(graph.timelineTotal)} local transfers</span>
+                <i />
+                <button
+                  onClick={() => {
+                    setFull(false)
+                    onFlagged()
+                  }}
+                >
+                  {number(flagged)} flagged overall
+                </button>
+                <i />
+                <button aria-label="Circular paths" onClick={() => showModal('paths')}>
+                  {number(data.cycles)} circular paths
+                </button>
+              </div>
+            )}
           </div>
           <div className="map-options">
             <IconButton
@@ -670,8 +700,15 @@ export default function Graph({
               title={scenario.transaction + ' · Compare all changed scores'}
             >
               <span>+{scenario.minutes} min</span>
-              {number(scenario.changed.length)} {scenario.changed.length === 1 ? 'score' : 'scores'}{' '}
-              changed <ArrowUpRight />
+              {scenario.original.flowTotal !== data.flowTotal ? (
+                scenario.original.flowTotal + ' → ' + data.flowTotal + ' flow cases'
+              ) : (
+                <>
+                  {number(scenario.changed.length)}{' '}
+                  {scenario.changed.length === 1 ? 'score' : 'scores'} changed
+                </>
+              )}{' '}
+              <ArrowUpRight />
             </button>
           )}
         </header>
@@ -683,7 +720,6 @@ export default function Graph({
                 {level} risk
               </span>
             ))}
-            {graph.truncated && !isolated && <span>18 shown</span>}
           </div>
           {hover ? (
             <span className="gesture hover-hint">

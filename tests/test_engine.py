@@ -7,7 +7,8 @@ from fastapi.testclient import TestClient
 from engine import Network, Transfer, parse
 from evaluate import evaluate
 from generate import DATA, HEADER
-from server import app, demo
+from server import app
+from server import classic as demo
 
 
 def build(*rows):
@@ -127,7 +128,7 @@ def test_upload_api_and_download():
         assert client.get(url + "/account?id=A&hops=4").status_code == 422
         assert (
             client.get("/api/sample.csv").content
-            == (DATA / "transactions.csv").read_bytes()
+            == (DATA / "network.csv").read_bytes()
         )
 
 
@@ -164,12 +165,12 @@ def test_distant_links_are_real_and_within_one_community():
 
 def test_delay_rescores_a_copy_and_keeps_the_base_batch():
     with TestClient(app) as client:
-        before = client.get("/api/demo/account?id=ACC-1042").json()
-        path = "/api/demo/delay?transaction=TX-012008"
+        before = client.get("/api/classic/account?id=ACC-1042").json()
+        path = "/api/classic/delay?transaction=TX-012008"
         for minutes in [0, 1441]:
             assert client.post(f"{path}&minutes={minutes}").status_code == 422
         assert (
-            client.post("/api/demo/delay?transaction=missing&minutes=5").status_code
+            client.post("/api/classic/delay?transaction=missing&minutes=5").status_code
             == 404
         )
         result = client.post(f"{path}&minutes=60")
@@ -187,7 +188,7 @@ def test_delay_rescores_a_copy_and_keeps_the_base_batch():
         times = timestamps(before)
         times["TX-012008"] += 3600
         assert timestamps(after) == times
-        assert before == client.get("/api/demo/account?id=ACC-1042").json()
+        assert before == client.get("/api/classic/account?id=ACC-1042").json()
         assert (
             client.post(f"/api/{key}/delay?transaction=TX-012008&minutes=5").status_code
             == 409
