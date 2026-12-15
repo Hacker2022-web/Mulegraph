@@ -1,0 +1,12 @@
+.git
+.venv
+node_modules
+dist
+docs
+presentation
+output
+tests
+test-results
+playwright-report
+MuleGraph-mvp.zip
+.env*

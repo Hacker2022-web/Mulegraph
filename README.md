@@ -130,3 +130,24 @@ This single-user local prototype holds one imported batch and one timing experim
 - [Luna's research and validation plan](docs/research.md) links primary sources and distinguishes this demo from external systems.
 - [Antigravity's engineering review](docs/antigravity.md) proposes counterexamples and additional tests. Its proposed invariants are design considerations. The prototype uses strict timestamps without a ledger sequence, Louvain grouping and batch-level association. It does not implement every proposal.
 - Open-source credits include Python, NetworkX, scikit-learn, FastAPI, Uvicorn, React, Vite, Three.js, Geist and IBM Plex Mono via Fontsource, Lucide, pytest and Playwright. Exact dependencies are recorded in the lockfiles.
+
+### Supabase persistence
+
+The FastAPI server runs the graph analysis. Supabase Postgres can keep the latest
+validated CSV so account and history requests for its batch key survive a server
+restart. The bundled demos work without a database. What-if simulations stay in
+memory.
+
+Apply the migration under `supabase/migrations/` once per project. Deploy
+`supabase/functions/mulegraph-batch/index.ts` as the `mulegraph-batch` Edge
+Function, replacing `__MULEGRAPH_TOKEN_SHA256__` in the deployed source with the
+SHA-256 hex digest of a randomly generated 64-character lowercase hex token.
+The function validates this token itself, so deploy with gateway JWT
+verification disabled for this function. Keep the raw token out of the
+repository and the deployed function source.
+
+Set `SUPABASE_URL` to the project URL and `MULEGRAPH_BATCH_TOKEN` to that token
+in the FastAPI process environment. With both variables absent, uploads use
+in-memory storage. This is a single-user API. Keep persistent uploads behind
+authenticated access, such as a Vercel Preview deployment with Deployment
+Protection enabled.

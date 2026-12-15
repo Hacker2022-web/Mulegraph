@@ -628,10 +628,12 @@ function App() {
             )}
             <ChevronDown />
           </button>
-          <button className="bordered import" onClick={() => open('upload')}>
-            <Upload />
-            Import CSV
-          </button>
+          {!data.demo_only && (
+            <button className="bordered import" onClick={() => open('upload')}>
+              <Upload />
+              Import CSV
+            </button>
+          )}
           <button
             aria-label="Help"
             className="icon help"
@@ -938,8 +940,17 @@ function App() {
         </Modal>
       )}
       {modal === 'upload' && (
-        <Modal title="Import transactions" close={close}>
-          <Import load={load} reset={() => demo()} />
+        <Modal title={data.demo_only ? 'Transaction dataset' : 'Import transactions'} close={close}>
+          {data.demo_only ? (
+            <>
+              <p>This public demo uses synthetic transfers.</p>
+              <a href="/api/sample.csv" download="network.csv">Download sample CSV</a>
+              <div className="spread">
+                <button className="textbtn" onClick={() => demo()}>Restore demo</button>
+                <a href="/?demo=classic">Open original ledger</a>
+              </div>
+            </>
+          ) : <Import load={load} reset={() => demo()} />}
         </Modal>
       )}
       {modal === 'review' && ready && (

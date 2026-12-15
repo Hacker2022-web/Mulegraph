@@ -279,8 +279,7 @@ export function Import({ load, reset }) {
   return (
     <form onSubmit={submit}>
       <p>
-        Use synthetic or de-identified INR transfers. The local server keeps one imported batch in
-        memory. Importing another replaces it.
+        Use synthetic or de-identified INR transfers. Importing another CSV replaces the current batch.
       </p>
       <a href="/api/sample.csv" download="network.csv">
         <FileSpreadsheet size={17} /> Download sample CSV

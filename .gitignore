@@ -9,3 +9,4 @@ playwright-report/
 .ruff_cache/
 
 MuleGraph-mvp.zip
+.vercel
