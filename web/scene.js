@@ -362,6 +362,7 @@ export function makeStage(canvas, model, backdrop, labels) {
     const neighbors = new Set([focus])
     const priceTags = []
     const wave = active && model.edges.find((e) => e.src === active.src && e.dst === active.dst)
+    const highlight = model.layer && model.layer.at(-1).id === active?.id
     for (const e of model.edges) {
       const followed = e === wave
       const chosen = e === hover || e.src === focus || e.dst === focus
@@ -369,11 +370,13 @@ export function makeStage(canvas, model, backdrop, labels) {
         neighbors.add(e.src)
         neighbors.add(e.dst)
       }
-      const important = e.trace || followed
+      const future = model.caseReplay && wave && e.indices[0] > wave.indices[0]
+      const lit = highlight ? model.layer.some((t) => t.src === e.src && t.dst === e.dst) : e.trace && !future
+      const important = lit || followed
       const bright = chosen || followed
       const tone = important ? orange : steel
       const points = e.screen
-      ctx.globalAlpha = focus && !chosen ? 0.18 : 1
+      ctx.globalAlpha = focus && !chosen ? 0.18 : future && !chosen ? 0.55 : 1
       const weight = e === hover ? 3.2 : followed ? 2.55 : important ? 1.9 : bright ? 1.7 : 1.08
       if (important) {
         stroke(ctx, points, tone + '12', weight + 10)
@@ -388,7 +391,7 @@ export function makeStage(canvas, model, backdrop, labels) {
           important ? hot : bright ? steel : wire,
           important ? 10 : 7,
         )
-      if (important || chosen) priceTags.push(e)
+      if (chosen || (model.caseReplay ? followed : important)) priceTags.push(e)
       if (followed) {
         const time = playing || progress ? progress : 0.44
         const p = project(e.curve.getPoint(time))
@@ -457,6 +460,10 @@ export function makeStage(canvas, model, backdrop, labels) {
         [-margin - w / 2 + 7, 0],
       ]
       if (!main && y < cy - 50) [offsets[0], offsets[1]] = [offsets[1], offsets[0]]
+      if (model.caseReplay && !main) {
+        const side = node.depth === 2 ? 1 : -1
+        offsets.unshift([side * (node.r + w / 2 + 3), 0])
+      }
       const show =
         hovered ||
         main ||

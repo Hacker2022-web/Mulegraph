@@ -4,6 +4,10 @@
 
 [Judge guide PDF](output/pdf/MuleGraph-Judge-Guide.pdf) · [Editable script and Q&A](docs/judges.md) · [Validation](docs/v2.md) · [Case study](docs/case-study.md)
 
+**[₹3.81 crore CBI board](https://mulegraph-delta.vercel.app/?case=cbi)** · [45-second demo and sources](docs/cbi-replay.md) · [Printable A3 board](output/pdf/MuleGraph-CBI-board.pdf) · [Example report](output/pdf/MuleGraph-CBI-report.pdf)
+
+From the main ledger, open **CBI case study → Play 3D replay → Before alert → Next transfer**. The fictional ledger runs through the standard engine. The board distinguishes the public allegations from the invented paths. **Report** generates a four-page PDF or a ZIP containing the full active ledger, scored accounts and retained evidence. The app keeps analyst reviews local.
+
 ![Full ledger and connected evidence](docs/network.png)
 
 ## Run locally

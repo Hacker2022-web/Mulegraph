@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
-import { ChevronRight, Database, ListChecks } from 'lucide-react'
+import { ChevronRight, Database, ListChecks, BookOpen, Play } from 'lucide-react'
 import { number, tier } from './common'
 
-export function Ledger({ data, groups, go, open }) {
+export function Ledger({ data, groups, go, open, startCase }) {
   const counts = { High: 0, Medium: 0, Low: 0 }
   for (const a of data.accounts) counts[tier(a)]++
   return (
@@ -32,6 +32,10 @@ export function Ledger({ data, groups, go, open }) {
           </button>
         ))}
       </div>
+      <a className="case-link" href="/?case=cbi"><BookOpen />CBI case<span> study</span></a>
+      {data.key === 'cbi' && (
+        <button className="test-cases" onClick={startCase}><Play /> Replay</button>
+      )}
       {data.key === 'network' && (
         <button className="test-cases" onClick={() => open('examples')}>
           <ListChecks /> Test cases

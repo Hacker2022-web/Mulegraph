@@ -290,6 +290,43 @@ function Scene({
   )
 }
 
+function CaseSteps({ study, index, move, detail }) {
+  const events = study.path
+  const trigger = events.findIndex((t) => t.id === study.trigger)
+  const firstDebit = events.findIndex((t) => t.src === study.hub)
+  const layer = detail.signals.find((s) => s.name === 'Layering')?.path
+  const onward = events.findIndex((t) => t.id === layer?.at(-1).id)
+  const played = events.slice(0, index + 1)
+  const total = (key) => played.reduce((sum, t) => sum + (t[key] === study.hub ? t.amount : 0), 0)
+  const sent = total('src')
+  const received = total('dst')
+  const share = 100 * sent / received
+  const jumps = [
+    ['Collection', firstDebit - 1],
+    ['Before alert', trigger - 1],
+    ['Mule alert', trigger],
+    ['Three hops', onward],
+  ]
+  return (
+    <div className="case-steps">
+      <div className="case-steps-buttons">
+        {jumps.map(([label, step], i) => step >= 0 && (
+          <button key={label} aria-pressed={index === step} onClick={() => move(step)}>
+            <span>{i + 1}</span>{label}
+          </button>
+        ))}
+      </div>
+      <div className={'case-running' + (index >= trigger ? ' matched' : '')}>
+        {index === onward
+          ? [layer[0].src, ...layer.map((t) => t.dst)].join(' → ')
+          : index < firstDebit
+          ? money(received) + ' received from ' + (index + 1) + ' of ' + firstDebit + ' payers'
+          : share.toFixed(1) + '% forwarded · ' + (index >= trigger ? 'Rule met at ' + study.trigger : '80% required')}
+      </div>
+    </div>
+  )
+}
+
 function Playback({
   audible,
   toggleSound,
@@ -328,7 +365,7 @@ function Playback({
         <div className="row">
           {isolated ? (
             <button onClick={exit} className="path-scope" title="Return to neighborhood">
-              {isolated.joined ? 'Linked sequence' : signals[isolated.name][1]} <X />
+              {isolated.caseReplay ? 'CBI replay' : isolated.joined ? 'Linked sequence' : signals[isolated.name][1]} <X />
             </button>
           ) : (
             <b>Transfer replay</b>
@@ -510,7 +547,7 @@ export default function Graph({
             ? 'Merge'
             : 'Onward transfer')
   const [playing, setPlaying] = useState(!!isolated)
-  const [speed, setSpeed] = useState(1)
+  const [speed, setSpeed] = useState(isolated?.caseReplay ? 2 : 1)
   const [audible, setAudible] = useState(soundEnabled)
   function toggleSound() {
     setSound(!audible)
@@ -600,13 +637,21 @@ export default function Graph({
         <header className="map-head">
           <div className="map-title">
             <h1>
-              {isolated?.joined
+              {isolated?.caseReplay
+                ? 'Synthetic CBI replay'
+                : isolated?.joined
                 ? stageLabel
                 : isolated?.branches
                   ? 'Split and merge'
                   : 'Transaction network'}
             </h1>
-            {isolated?.branches ? (
+            {isolated?.caseReplay ? (
+              <div className="summary case-summary">
+                <span>{events.length} of {number(data.count)} transfers</span><i />
+                <span>{events[index].id}</span><i />
+                <span>+{(events[index].time - events[0].time) / 60} min</span>
+              </div>
+            ) : isolated?.branches ? (
               <div className="summary flow-summary">
                 <span>{isolated.branches.length} branches</span>
                 <i />
@@ -802,6 +847,7 @@ export default function Graph({
           </div>
         )}
       </div>
+      {isolated?.caseReplay && <CaseSteps study={isolated} {...{ index, move, detail }} />}
       <Playback
         {...{
           events,
