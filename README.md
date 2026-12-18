@@ -8,6 +8,8 @@
 
 From the main ledger, open **CBI case study → Play 3D replay → Before alert → Next transfer**. The fictional ledger runs through the standard engine. The board distinguishes the public allegations from the invented paths. **Report** generates a four-page PDF or a ZIP containing the full active ledger, scored accounts and retained evidence. The app keeps analyst reviews local.
 
+[Six-slide TechFiesta presentation](presentation/MuleGraph-TechFiesta.pptx) · [Judge presentation with replay and speaker notes](presentation/MuleGraph-Judges.pptx)
+
 ![Full ledger and connected evidence](docs/network.png)
 
 ## Run locally
