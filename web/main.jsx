@@ -17,6 +17,7 @@ import {
   ScanLine,
   Play,
   FileDown,
+  FileChartColumn,
   CircleHelp,
   Search,
   History,
@@ -28,6 +29,8 @@ import '@fontsource-variable/geist'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import './palette.css'
 import './style.css'
+import './case.css'
+import { CaseBoard, ReportDialog } from './CaseBoard'
 import Graph from './Graph'
 import { Ledger, Examples, CommunityMap } from './Ledger'
 import { FlowInspector, FlowList } from './Flows'
@@ -381,6 +384,7 @@ function App() {
   const [mode, setMode] = useState('space')
   const [showContext, setContext] = useState(true)
   const [showIds, setIds] = useState(true)
+  const [board, setBoard] = useState(false)
 
   function go(tab, filter = null) {
     setTab(tab)
@@ -396,6 +400,9 @@ function App() {
   }
   function load(result, name, selected, depth = 2) {
     const key = result.key || 'demo'
+    if (key !== 'cbi' && !key.startsWith('delay-cbi-') && new URLSearchParams(location.search).has('case'))
+      history.replaceState(null, '', '/')
+    setBoard(false)
     setReviews(JSON.parse(localStorage.getItem('mg-' + key) || '{}'))
     setError('')
     setData({ ...result, name, key })
@@ -404,8 +411,26 @@ function App() {
     setDetail(null)
     select(selected || result.accounts[0].id)
   }
+  function startCase(result) {
+    const s = result.caseStudy
+    unlockAudio()
+    if (location.hash !== '#replay') history.pushState(null, '', '/?case=cbi#replay')
+    setBoard(false)
+    select(s.hub)
+    setMode('space')
+    setReplayId((id) => id + 1)
+    setIsolated({ ...s, name: 'Synthetic replay', caseReplay: true })
+  }
   function demo(initial = false) {
     const params = new URLSearchParams(location.search)
+    if (initial && params.get('case') === 'cbi') {
+      api('cbi').then((result) => {
+        load(result, 'cbi-synthetic.csv', result.caseStudy.hub)
+        if (location.hash === '#replay') startCase(result)
+        else setBoard(true)
+      }).catch((e) => setError(e.message))
+      return
+    }
     const classic = initial && params.get('demo') === 'classic'
     api(classic ? 'classic' : 'demo')
       .then((d) => {
@@ -420,6 +445,9 @@ function App() {
   }
   useEffect(() => {
     demo(true)
+    const navigate = () => demo(true)
+    window.addEventListener('popstate', navigate)
+    return () => window.removeEventListener('popstate', navigate)
   }, [])
   useEffect(() => {
     if (!data) return
@@ -439,7 +467,7 @@ function App() {
   useEffect(() => {
     function shortcut(e) {
       if (
-        e.key === '/' &&
+        e.key === '/' && !board &&
         !document.querySelector('dialog[open]') &&
         !e.target.closest('input,select,textarea')
       ) {
@@ -449,7 +477,7 @@ function App() {
     }
     document.addEventListener('keydown', shortcut)
     return () => document.removeEventListener('keydown', shortcut)
-  }, [])
+  }, [board])
   const accounts = useMemo(
     () => Object.fromEntries((data?.accounts || []).map((a) => [a.id, a])),
     [data],
@@ -473,6 +501,7 @@ function App() {
   }, [data])
   function reset() {
     load(scenario.original, data.name, current, hops)
+    if (scenario.replay?.hub === current) startCase(scenario.original)
     if (scenario.flow?.splitter === current) setIsolated(scenario.flow)
   }
   if (!data) return <div className="loading">{error || 'Loading network…'}</div>
@@ -484,6 +513,12 @@ function App() {
   const band = ['High', 'Medium', 'Low'].includes(filter) ? filter : null
   const review = Object.hasOwn(reviews, current) ? reviews[current] : null
   const close = () => open(null)
+  const report = modal === 'report' &&
+    <ReportDialog {...{ data, current, reviews, close }} />
+  if (board) return <>
+    <CaseBoard data={data} start={() => startCase(data)} report={() => open('report')} />
+    {report}
+  </>
   function replay(s, joined = false) {
     unlockAudio()
     if (s.branches) {
@@ -509,6 +544,7 @@ function App() {
     setScenario({
       base: accounts,
       flow: isolated?.branches ? isolated : null,
+      replay: isolated?.caseReplay ? isolated : null,
       payment,
       transaction: payment.id,
       minutes,
@@ -608,6 +644,8 @@ function App() {
           </button>
         </div>
         <div className="right">
+          <button className="report-button" aria-label="Generate report" title="Generate report"
+            onClick={() => open('report')}><FileChartColumn /><span>Report</span></button>
           <button
             className="source"
             title={data.name + ' · ' + start + ' – ' + end + ' UTC'}
@@ -616,6 +654,8 @@ function App() {
             <Database />
             {data.key === 'network' ? (
               'Synthetic demo'
+            ) : data.key === 'cbi' ? (
+              'Synthetic case'
             ) : data.key === 'classic' ? (
               'Original ledger'
             ) : scenario ? (
@@ -644,7 +684,8 @@ function App() {
           </button>
         </div>
       </nav>
-      <Ledger {...{ data, groups, go, open }} />
+      <Ledger {...{ data, groups, go, open }} startCase={() => startCase(data)} />
+      {report}
       {error && (
         <p className="error" role="alert">
           {error}

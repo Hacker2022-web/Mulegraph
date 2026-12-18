@@ -147,6 +147,24 @@ function branchLayout(flow) {
   return positions
 }
 
+// Align each first-layer relay with its next payment. Vary depth for orbiting.
+function caseLayout({ hub, path }) {
+  const positions = new Map([[hub, point(-1.48, 0, 0.65)]])
+  const credits = path.filter((t) => t.dst === hub)
+  credits.forEach(({ src }, i) => {
+    const y = 2.52 - (5.04 * i) / (credits.length - 1)
+    positions.set(src, point(-4.85 + y * y * 0.07, y, -y * 0.9))
+  })
+  const payouts = path.filter((t) => t.src === hub)
+  payouts.forEach(({ dst }, i) => {
+    const y = 2.8 - (5.6 * i) / (payouts.length - 1)
+    const next = path.find((t) => t.src === dst)
+    positions.set(dst, point(1.95 - y * y * 0.065, y, y * 0.8))
+    if (next) positions.set(next.dst, point(4.93 - y * y * 0.04, y, -1.55 + y * 0.75))
+  })
+  return positions
+}
+
 function routeLayout(detail) {
   const path = detail.timeline
   const ids = [path[0].src, ...path.map((e) => e.dst)]
@@ -226,7 +244,9 @@ export function networkModel(detail, accounts, isolated, scenario, linked) {
     Object.keys(detail.depth).length === Object.keys(baseline.depth).length &&
     Object.keys(detail.depth).every((id) => baseline.depth[id] === detail.depth[id])
   const sequence = isolated ? isolated.joined && isolated : linked
-  const coords = sequence
+  const coords = isolated?.caseReplay
+    ? caseLayout(isolated)
+    : sequence
     ? linkedLayout(detail, sequence)
     : isolated?.branches
       ? branchLayout(isolated)
@@ -240,13 +260,15 @@ export function networkModel(detail, accounts, isolated, scenario, linked) {
     return {
       id,
       depth,
-      branch: !!isolated?.branches,
+      branch: !!isolated?.branches || !!isolated?.caseReplay,
       position,
       risk,
       score: accounts[id].risk,
       delta,
       size: !depth
         ? 28
+        : isolated?.caseReplay
+          ? depth === 1 ? 10 : 6
         : isolated?.branches
           ? id === isolated.sink
             ? 23
@@ -285,6 +307,9 @@ export function networkModel(detail, accounts, isolated, scenario, linked) {
     } else if (sequence) {
       control.y += 0.14
       control.z -= 0.4
+    } else if (isolated?.caseReplay) {
+      control.x += e.dst === detail.id ? 0.65 : -0.45
+      control.z -= 0.36
     } else if (isolated) {
       control.y += isolated?.branches ? 0.18 : 0.78
       control.z -= 0.5
@@ -307,7 +332,8 @@ export function networkModel(detail, accounts, isolated, scenario, linked) {
       points: curve.getPoints(32),
     }
   })
-  return { nodes, edges }
+  const layer = isolated?.caseReplay && detail.signals.find((s) => s.name === 'Layering')
+  return { nodes, edges, caseReplay: !!isolated?.caseReplay, layer: layer?.path }
 }
 
 export function distantNetwork(links, accounts) {

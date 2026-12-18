@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 import batch_store
+import cbi_case
 from engine import Network, parse
 from generate import DATA
 
@@ -30,12 +31,14 @@ scenario = {}
 busy = Lock()
 public_demo = os.environ.get("VERCEL_ENV") == "production"
 delay_key = re.compile(
-    r"delay-(demo|network|flows|classic|[0-9a-f]{64})-"
+    r"delay-(demo|network|flows|classic|cbi|[0-9a-f]{64})-"
     r"([A-Za-z0-9][A-Za-z0-9_.-]{0,47})-([1-9][0-9]{0,3})"
 )
 
 
 def batch(key):
+    if key == "cbi":
+        return cbi_case.network()
     network = samples.get(key) or uploaded.get(key) or scenario.get(key)
     if network is None and (match := delay_key.fullmatch(key)):
         baseline_key, transaction, minutes = match.groups()
@@ -64,6 +67,64 @@ def sample():
 @app.get("/api/classic")
 def original():
     return {"key": "classic", "demo_only": public_demo, **classic.summary()}
+
+
+@app.get("/api/cbi")
+def cbi():
+    return {
+        "key": "cbi",
+        "demo_only": public_demo,
+        "caseStudy": cbi_case.study(),
+        **cbi_case.network().summary(),
+    }
+
+
+@app.get("/api/cbi.csv")
+def cbi_download():
+    return Response(
+        cbi_case.ledger(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="cbi-synthetic.csv"'},
+    )
+
+
+@app.get("/api/cbi/board.pdf")
+def case_board():
+    from reports import board_pdf
+
+    return Response(
+        board_pdf(),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": 'attachment; filename="MuleGraph-CBI-board.pdf"'
+        },
+    )
+
+
+@app.get("/api/{key}/report.{format}")
+def investigation_report(key: str, format: str, id: str):
+    if format not in ("pdf", "zip"):
+        raise HTTPException(404, "Unknown report format.")
+    network = batch(key)
+    if id not in network.events:
+        raise HTTPException(404, "Unknown account.")
+    from reports import build_report
+
+    delay = delay_key.fullmatch(key)
+    baseline, tx, minutes = delay.groups() if delay else (key, None, None)
+    kind = {"classic": "classic", "network": "network", "cbi": "cbi"}.get(
+        baseline, "upload"
+    )
+    payload = build_report(network, id, kind, tx, minutes, format == "zip")
+    suffix = "-simulation" if delay else ""
+    return Response(
+        payload,
+        media_type="application/" + format,
+        headers={
+            "Content-Disposition": f'attachment; filename="MuleGraph-{kind}-{id}{suffix}.{format}"',
+            "Cache-Control": "private, no-store",
+        },
+    )
 
 
 @app.get("/api/sample.csv")
@@ -109,9 +170,7 @@ def simulate(baseline, transaction, minutes):
             break
     else:
         raise HTTPException(404, "Unknown transaction.")
-    return Network(
-        sorted(rows, key=attrgetter("time", "id")), timing_baseline=baseline
-    )
+    return Network(sorted(rows, key=attrgetter("time", "id")), timing_baseline=baseline)
 
 
 @app.post("/api/{key}/delay")

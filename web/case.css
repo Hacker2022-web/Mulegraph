@@ -1,0 +1,533 @@
+/* Shared access to the case study and reporting tools. */
+.top {
+  gap: clamp(18px, 3vw, 78px);
+}
+.tabs {
+  gap: clamp(14px, 1.65vw, 38px);
+}
+.report-button {
+  font-size: 13px;
+  height: 34px;
+  color: var(--text);
+  gap: 6px;
+}
+.report-button svg,
+.case-link svg {
+  width: 16px;
+}
+.case-link {
+  margin-left: auto;
+  color: var(--text);
+  gap: 6px;
+  white-space: nowrap;
+}
+.case-link span {
+  margin-left: -3px;
+}
+.ledger .case-link ~ .test-cases {
+  margin-left: 0;
+}
+.case-link:hover,
+.report-button:hover {
+  color: var(--hot);
+}
+.report-dialog {
+  display: grid;
+  gap: 13px;
+  overflow-wrap: anywhere;
+}
+.report-dialog strong {
+  font-weight: 550;
+  font-size: 17px;
+}
+.report-dialog p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--subtle);
+}
+.report-dialog p svg {
+  vertical-align: middle;
+  width: 17px;
+  color: var(--brass);
+}
+.report-dialog button:not(.textbtn) {
+  display: grid;
+  grid-template-columns: 25px 1fr 18px;
+  text-align: left;
+  gap: 14px;
+  padding: 18px 15px;
+  background: var(--raised);
+  border: 1px solid var(--keyline);
+  border-radius: 8px;
+}
+.report-dialog button:not(.textbtn):hover {
+  border-color: var(--hot);
+}
+.report-dialog button svg:first-child {
+  color: var(--hot);
+  width: 22px;
+  height: 22px;
+}
+.report-dialog button b {
+  display: block;
+  font-weight: 560;
+  font-size: 15px;
+}
+.report-dialog small {
+  display: block;
+  color: var(--subtle);
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 6px;
+  font-weight: 400;
+}
+.report-dialog p.error {
+  color: var(--hot);
+}
+.report-spin {
+  animation: report-spin 1s linear infinite;
+}
+@keyframes report-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Editorial board. The left column quotes published scale, the right plots the demo. */
+.case-board {
+  --edge: clamp(22px, 5vw, 104px);
+  min-height: 100svh;
+}
+.case-nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  padding: 0 var(--edge);
+  height: 74px;
+  border-bottom: 1px solid var(--line);
+}
+.case-nav > span {
+  color: var(--muted);
+  padding-left: 30px;
+  border-left: 1px solid var(--keyline);
+}
+.case-return {
+  margin-left: auto;
+}
+.case-board a svg,
+.case-board button svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.case-board a:hover,
+.case-buttons > div button:hover {
+  color: var(--hot);
+}
+.case-board main {
+  margin: 0 auto;
+  padding: 0 var(--edge);
+  max-width: 1680px;
+}
+.case-lead {
+  display: grid;
+  grid-template-columns: 0.88fr 1.32fr;
+  gap: clamp(32px, 5vw, 90px);
+  align-items: center;
+  padding: clamp(32px, 6vh, 100px) 0;
+}
+.case-kicker {
+  color: var(--hot);
+  font: 500 12px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.case-story h1 {
+  color: var(--text);
+  letter-spacing: -0.06em;
+  font-size: clamp(46px, 5.45vw, 92px);
+  line-height: 1.02;
+  font-weight: 560;
+  margin: 21px 0 22px;
+}
+.case-story p,
+.case-action p {
+  font-size: clamp(16px, 1.15vw, 20px);
+  color: var(--subtle);
+  line-height: 1.58;
+  max-width: 50ch;
+}
+.case-story a {
+  color: var(--steel);
+  border-bottom: 1px solid var(--keyline);
+  padding-bottom: 3px;
+  margin-top: 20px;
+}
+.case-board figure {
+  padding: clamp(19px, 2.2vw, 42px);
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.case-board figure .case-kicker {
+  color: var(--text);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.case-board figure i {
+  width: 7px;
+  height: 7px;
+  background: var(--signal);
+  border-radius: 100%;
+}
+.case-board figure span {
+  color: var(--muted);
+  margin-left: auto;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.account-map {
+  width: 100%;
+  display: block;
+  margin: 8px 0 22px;
+}
+.case-board figcaption,
+.case-caption {
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: 13px;
+}
+.case-board figcaption {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.case-action,
+.case-board footer {
+  display: flex;
+  gap: clamp(25px, 5vw, 80px);
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: clamp(28px, 4vh, 55px) 0;
+}
+.case-action section {
+  flex: 1;
+}
+.case-action h2 {
+  font-size: clamp(23px, 2.05vw, 34px);
+  font-weight: 530;
+  letter-spacing: -0.04em;
+}
+.case-action p {
+  margin: 11px 0;
+  max-width: 76ch;
+}
+.case-buttons {
+  min-width: clamp(255px, 22vw, 340px);
+}
+.case-play {
+  background: var(--signal);
+  color: var(--ink);
+  border-radius: 6px;
+  width: 100%;
+  min-height: 54px;
+  font-weight: 620;
+  font-size: 17px;
+}
+.case-play:hover {
+  background: var(--hot);
+  color: var(--ink);
+}
+.case-buttons > div {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 14px;
+  color: var(--subtle);
+  gap: 18px;
+}
+.case-buttons > div > * {
+  min-height: 32px;
+}
+.case-board footer {
+  padding: 23px 0 32px;
+  color: var(--muted);
+  gap: clamp(18px, 3vw, 56px);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.case-board footer strong,
+.case-board footer a {
+  color: var(--steel);
+  flex-shrink: 0;
+  font-weight: 520;
+}
+.case-board footer p {
+  flex: 1;
+}
+
+/* Replay checkpoints are ledger indices. The account inspector retains its batch score. */
+.case-steps,
+.case-steps-buttons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.case-steps {
+  border-top: 1px solid var(--line);
+  padding: 10px var(--gutter);
+  background: var(--surface);
+  justify-content: space-between;
+  font-size: 12px;
+}
+.case-steps-buttons {
+  gap: 6px 15px;
+}
+.case-steps-buttons button {
+  min-height: 28px;
+  gap: 6px;
+  color: var(--subtle);
+}
+.case-steps-buttons button span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--keyline);
+  border-radius: 50%;
+  font: 500 11px var(--mono);
+}
+.case-steps-buttons button[aria-pressed='true'],
+.case-steps-buttons button:hover,
+.case-running.matched {
+  color: var(--hot);
+}
+.case-steps-buttons button[aria-pressed='true'] span {
+  color: var(--ink);
+  background: var(--signal);
+  border-color: var(--signal);
+}
+.case-running {
+  color: var(--steel);
+  font: 500 12px var(--mono);
+}
+@media (max-width: 1280px) {
+  .right {
+    gap: 12px;
+  }
+  .top {
+    gap: 22px;
+  }
+  .tabs {
+    gap: 16px;
+  }
+}
+@media (max-width: 1150px) {
+  .report-button span {
+    display: none;
+  }
+}
+@media (min-width: 901px) and (max-width: 1090px) {
+  .top {
+    gap: 14px;
+  }
+  .right,
+  .tabs {
+    gap: 10px;
+  }
+  .tabs button {
+    font-size: 12px;
+  }
+  .tabs svg,
+  .source > svg:first-child,
+  .import svg {
+    display: none;
+  }
+  .import {
+    padding-inline: 9px;
+  }
+  .case-link span {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .top {
+    gap: 0 5px;
+  }
+  .tabs {
+    gap: 0;
+  }
+  .case-link span {
+    display: none;
+  }
+  .case-board {
+    --edge: 26px;
+  }
+  .case-lead {
+    gap: 24px;
+  }
+  .case-story h1 {
+    font-size: 43px;
+  }
+  .case-story p,
+  .case-action p {
+    font-size: 15px;
+  }
+  .case-kicker {
+    font-size: 11px;
+  }
+  .case-nav {
+    gap: 18px;
+  }
+  .case-nav > span {
+    padding-left: 18px;
+  }
+  .case-board figure {
+    padding: 16px;
+  }
+  .case-board figure .case-kicker {
+    gap: 7px;
+  }
+  .case-steps {
+    gap: 4px;
+  }
+  .graph:has(.case-steps):not(.full) {
+    min-height: 615px;
+  }
+}
+@media (max-width: 730px) {
+  .case-board {
+    --edge: 20px;
+  }
+  .case-nav {
+    height: 63px;
+    gap: 14px;
+  }
+  .case-nav > span,
+  .case-return {
+    display: none;
+  }
+  .case-nav .bordered {
+    margin-left: auto;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .case-lead {
+    display: flex;
+    flex-direction: column;
+    gap: 23px;
+    align-items: stretch;
+    padding: 28px 0 24px;
+  }
+  .case-story h1 {
+    font-size: clamp(42px, 11.8vw, 60px);
+    margin: 14px 0;
+  }
+  .case-story p {
+    max-width: none;
+  }
+  .case-story a {
+    margin-top: 12px;
+    font-size: 13px;
+  }
+  .case-board figure .case-kicker {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .case-board figure span {
+    font-size: 10px;
+  }
+  .case-board figcaption,
+  .case-caption {
+    font-size: 12px;
+  }
+  .account-map {
+    margin: 4px 0 14px;
+  }
+  .case-action,
+  .case-board footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 17px;
+    padding: 22px 0;
+  }
+  .case-board footer {
+    align-items: start;
+    gap: 9px;
+    padding-bottom: 28px;
+  }
+  .case-buttons {
+    min-width: 0;
+  }
+}
+@media (max-width: 670px) {
+  .ledger .case-link {
+    grid-area: 2 / 2;
+    gap: 4px;
+  }
+  .ledger-risk {
+    grid-area: 2 / 1;
+  }
+  .case-steps-buttons {
+    justify-content: space-between;
+    width: 100%;
+    gap: 3px;
+  }
+  .case-steps-buttons button {
+    font-size: 11px;
+  }
+  .case-steps-buttons button span {
+    display: none;
+  }
+  .case-running {
+    font-size: 11px;
+    margin: 4px 0;
+  }
+  .case-steps {
+    padding-top: 5px;
+    padding-bottom: 6px;
+  }
+}
+@media (max-width: 460px) {
+  .right {
+    gap: 6px;
+  }
+  .import svg,
+  .ledger .case-link svg {
+    display: none;
+  }
+  .report-button {
+    width: 27px;
+  }
+  .top .import {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+  .case-summary {
+    flex-wrap: wrap;
+    row-gap: 1px;
+  }
+}
+@media (max-width: 382px) {
+  .top .import {
+    font-size: 0;
+    gap: 0;
+  }
+  .top .import svg {
+    display: block;
+  }
+  .top .source {
+    max-width: 110px;
+  }
+  .case-steps-buttons button {
+    font-size: 10px;
+  }
+  .case-board figure .case-kicker {
+    font-size: 9px;
+  }
+  .case-kicker i {
+    display: none;
+  }
+}
