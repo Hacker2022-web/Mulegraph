@@ -51,3 +51,15 @@ test('the direct replay and checkpoints fit a narrow phone', async ({ page }) =>
   await page.getByRole('button', { name: 'Accounts', exact: true }).click()
   await expect(page.locator('.library')).toContainText('COL-01')
 })
+
+test('CBI playback advances when the first frame predates the audio start', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.addInitScript(() => {
+    const frame = window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = callback => frame(time => callback(time - 80))
+  })
+  await page.goto('/?case=cbi#replay')
+  await expect(page.locator('.event-time')).toHaveAttribute('title', 'SIM-0002')
+  expect(errors).toEqual([])
+})
