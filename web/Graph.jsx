@@ -134,10 +134,10 @@ function Scene({
     const audio = audible
       ? transferSound(active, edge, canvas.current, motion.current.progress)
       : null
-    let frame,
-      last = performance.now()
+    // Use the frame clock throughout. Its first timestamp can precede performance.now().
+    let frame, last
     function tick(now) {
-      const delta = Math.min(100, now - last)
+      const delta = last === undefined ? 0 : Math.min(100, now - last)
       last = now
       motion.current.progress += (delta * control.current.speed) / 1800
       audio?.update(Math.min(1, motion.current.progress))
