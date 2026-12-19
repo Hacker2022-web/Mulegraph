@@ -187,7 +187,7 @@ i {
 }
 .primary:not(:disabled):hover {
   color: var(--ink);
-  background: #fff;
+  background: var(--hot);
 }
 .bordered,
 .small-button {
@@ -233,7 +233,7 @@ a:hover {
   letter-spacing: -0.045em;
   gap: 9px;
 }
-.brand img {
+.velora-mark {
   width: 34px;
 }
 .tabs {
@@ -403,7 +403,7 @@ body:has(.graph.full) {
 .summary i {
   width: 3px;
   height: 3px;
-  background: #656c76;
+  background: var(--muted);
 }
 .map-head button,
 .map-options,
@@ -469,7 +469,7 @@ body:has(.graph.full) {
 }
 .switch button[aria-pressed='true'] {
   color: var(--text);
-  background: #32363c;
+  background: var(--keyline);
   box-shadow: inset 0 0 0 1px #ffffff08;
 }
 .map-bottom {
@@ -603,7 +603,7 @@ body:has(.graph.full) {
     0 0 5px var(--canvas);
   font: 500 12px var(--mono);
   pointer-events: none;
-  color: #d2d6da;
+  color: var(--subtle);
   letter-spacing: -0.03em;
 }
 .node.leaf span {
@@ -613,7 +613,7 @@ body:has(.graph.full) {
 .node.selected span {
   font-size: 14px;
   color: var(--text);
-  background: #17191c;
+  background: var(--surface);
   border: 1px solid var(--tone);
   padding: 3px 8px;
   border-radius: 4px;
@@ -781,7 +781,7 @@ body:has(.graph.full) {
 .bars i {
   width: 3px;
   border-radius: 1.5px;
-  background: #69717a;
+  background: var(--muted);
 }
 .bars.dense i {
   width: 1px;
@@ -1553,7 +1553,7 @@ summary:hover {
   .brand {
     font-size: 19px;
   }
-  .brand img {
+  .velora-mark {
     width: 30px;
   }
   .source {
@@ -1746,7 +1746,7 @@ summary:hover {
     gap: 6px;
     font-size: 18px;
   }
-  .brand img {
+  .velora-mark {
     width: 28px;
   }
   .brand,
@@ -2043,7 +2043,7 @@ summary:hover {
   .brand {
     font-size: 17px;
   }
-  .brand img {
+  .velora-mark {
     width: 23px;
   }
   .right {
@@ -2360,7 +2360,7 @@ summary:hover {
 .ledger {
   height: var(--ledger);
   padding: 0 var(--gutter);
-  background: #101215;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
   font-size: 12.5px;
   color: var(--subtle);

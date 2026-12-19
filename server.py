@@ -20,7 +20,7 @@ import cbi_case
 from engine import Network, parse
 from generate import DATA
 
-app = FastAPI(title="MuleGraph")
+app = FastAPI(title="Velora")
 ledger = (DATA / "network.csv").read_bytes()
 demo = Network(parse(ledger))
 classic = Network(parse((DATA / "transactions.csv").read_bytes()))
@@ -96,7 +96,7 @@ def case_board():
         board_pdf(),
         media_type="application/pdf",
         headers={
-            "Content-Disposition": 'attachment; filename="MuleGraph-CBI-board.pdf"'
+            "Content-Disposition": 'attachment; filename="Velora-CBI-board.pdf"'
         },
     )
 
@@ -121,7 +121,7 @@ def investigation_report(key: str, format: str, id: str):
         payload,
         media_type="application/" + format,
         headers={
-            "Content-Disposition": f'attachment; filename="MuleGraph-{kind}-{id}{suffix}.{format}"',
+            "Content-Disposition": f'attachment; filename="Velora-{kind}-{id}{suffix}.{format}"',
             "Cache-Control": "private, no-store",
         },
     )

@@ -1,3 +1,4 @@
+import { Brand, ThemeSwitch } from './Brand'
 import { unlockAudio } from './sound'
 import React, { useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -504,7 +505,7 @@ function App() {
     if (scenario.replay?.hub === current) startCase(scenario.original)
     if (scenario.flow?.splitter === current) setIsolated(scenario.flow)
   }
-  if (!data) return <div className="loading">{error || 'Loading network…'}</div>
+  if (!data) return <div className="loading splash" role="status"><img src="/velora.png" alt="Velora" />{error || 'Loading network…'}</div>
   const a = accounts[current],
     ready = detail?.id === current
   const related = data.flows.filter((f) =>
@@ -629,8 +630,7 @@ function App() {
     <>
       <nav className="top">
         <button className="brand" onClick={() => go(0)}>
-          <img src="/mark.svg" alt="" />
-          MuleGraph
+          <Brand />
         </button>
         <div className="tabs">
           {tabs.map((label, i) => (
@@ -644,6 +644,7 @@ function App() {
           </button>
         </div>
         <div className="right">
+          <ThemeSwitch />
           <button className="report-button" aria-label="Generate report" title="Generate report"
             onClick={() => open('report')}><FileChartColumn /><span>Report</span></button>
           <button

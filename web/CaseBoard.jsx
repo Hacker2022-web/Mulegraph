@@ -1,3 +1,4 @@
+import { Brand, ThemeSwitch } from './Brand'
 import React, { useState } from 'react'
 import {
   ArrowLeft,
@@ -16,10 +17,10 @@ import { Modal, money, number, saveFile } from './common'
 // One dot per synthetic account. The curves connect aggregated layers, not individual paths.
 function AccountMap({ study }) {
   const layers = [
-    [study.payers, 70, 6, 10, 'Payers', '#abc0cd'],
-    [1, 226, 1, 0, 'Collector', '#ff7042'],
-    [study.relays, 391, 6, 10, 'Relays', '#e7b970'],
-    [study.downstream, 622, 45, 4.5, 'Downstream', '#abc0cd'],
+    [study.payers, 70, 6, 10, 'Payers', 'var(--steel)'],
+    [1, 226, 1, 0, 'Collector', 'var(--high)'],
+    [study.relays, 391, 6, 10, 'Relays', 'var(--brass)'],
+    [study.downstream, 622, 45, 4.5, 'Downstream', 'var(--steel)'],
   ]
   return (
     <svg
@@ -43,12 +44,12 @@ function AccountMap({ study }) {
               d={
                 'M106 ' + (140 + shift * 110) + ' C153 ' + (140 + shift * 110) + ' 157 140 208 140'
               }
-              stroke="#abc0cd"
+              stroke="var(--steel)"
               opacity=".5"
             />
             <path
               d={'M244 140 C292 140 307 ' + (140 + shift * 170) + ' 355 ' + (140 + shift * 170)}
-              stroke="#ff7042"
+              stroke="var(--high)"
               opacity=".85"
             />
             <path
@@ -62,7 +63,7 @@ function AccountMap({ study }) {
                 ' 512 ' +
                 (140 + shift * 212)
               }
-              stroke="#e7b970"
+              stroke="var(--brass)"
               opacity=".62"
             />
           </g>
@@ -109,7 +110,7 @@ function AccountMap({ study }) {
           <text x={x} y="289" fontSize="25" fontWeight="600">
             {number(count)}
           </text>
-          <text x={x} y="317" fontSize="18" fill="#b7bbc0">
+          <text x={x} y="317" fontSize="18" fill="var(--subtle)">
             {label}
           </text>
         </g>
@@ -125,13 +126,13 @@ export function CaseBoard({ data, start, report }) {
     <div className="case-board">
       <nav className="case-nav">
         <a className="brand" href="/">
-          <img src="/mark.svg" alt="" />
-          MuleGraph
+          <Brand />
         </a>
         <span>Case study 01</span>
         <a className="case-return" href="/">
           <ArrowLeft /> <span>Network demo</span>
         </a>
+        <ThemeSwitch />
         <a className="bordered" href="/api/cbi/board.pdf" download>
           <Printer /> Print board
         </a>
@@ -230,7 +231,7 @@ export function ReportDialog({ data, current, reviews, close }) {
       link.href = url
       link.download =
         res.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1] ||
-        'MuleGraph-' + current + '.' + type
+        'Velora-' + current + '.' + type
       link.click()
       setTimeout(() => URL.revokeObjectURL(url), 30000)
       setResult(type.toUpperCase() + ' generated. Check your downloads.')
@@ -279,7 +280,7 @@ export function ReportDialog({ data, current, reviews, close }) {
             className="textbtn"
             onClick={() =>
               saveFile(
-                'MuleGraph-reviews.json',
+                'Velora-reviews.json',
                 JSON.stringify({ dataset: data.name, reviews }, null, 2),
               )
             }

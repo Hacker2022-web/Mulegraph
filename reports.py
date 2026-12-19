@@ -74,7 +74,7 @@ class Sheet:
         self.w, self.h = size
         self.c = canvas.Canvas(self.buffer, pagesize=size, pageCompression=1)
         self.c.setTitle(title)
-        self.c.setAuthor("MuleGraph · mute-ella")
+        self.c.setAuthor("Velora · mute-ella")
 
     def text(self, x, y, value, size=10, color=INK, bold=False, right=False, link=None):
         face = "Bold" if bold else "Regular"
@@ -118,11 +118,11 @@ def board_pdf():
     s = cbi_case.study()
     net = cbi_case.network()
     p = Sheet(
-        "MuleGraph | The ₹3.81 crore CBI case and a synthetic replay", landscape(A3)
+        "Velora | The ₹3.81 crore CBI case and a synthetic replay", landscape(A3)
     )
     width = p.w
     right = width - 50
-    p.text(50, 48, "MuleGraph", 23, INK, True)
+    p.text(50, 48, "Velora", 23, INK, True)
     p.text(203, 47, "CASE STUDY   /   01", 12, SUB, True)
     p.text(
         right,
@@ -278,7 +278,7 @@ def board_pdf():
 def header(p, page, title, subtitle, label, generated):
     if page > 1:
         p.c.showPage()
-    p.text(38, 42, "MuleGraph", 16, INK, True)
+    p.text(38, 42, "Velora", 16, INK, True)
     p.text(557, 41, label, 10, RUST, True, True)
     p.line(38, 57, 557, 57, INK, 1.1)
     p.text(38, 100, title, 29, INK, True)
@@ -800,7 +800,7 @@ def bundle(pdf, n, a, label, generated, tx, minutes):
 
 
 def build_report(n, a, kind, tx=None, minutes=None, with_data=False):
-    p = Sheet("MuleGraph | Investigation report")
+    p = Sheet("Velora | Investigation report")
     generated = datetime.now(UTC).strftime("%d %b %Y  %H:%M:%S")
     label = TITLES[kind] + ("  /  Delay simulation" if tx else "")
 

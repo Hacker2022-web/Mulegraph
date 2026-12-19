@@ -3,7 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MuleGraph · Transaction simulator</title>
+    <script>
+      let theme
+      try { theme = localStorage.getItem('velora-theme') } catch {}
+      document.documentElement.dataset.theme = theme === 'dark' || theme === 'light'
+        ? theme : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    </script>
+    <title>Velora · Transaction simulator</title>
     <link rel="icon" href="/mark.svg" />
   </head>
   <body>
