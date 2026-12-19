@@ -1,4 +1,4 @@
-import { Brand, ThemeSwitch } from './Brand'
+import { Brand, ThemeSwitch, NetworkLoading } from './Brand'
 import { unlockAudio } from './sound'
 import React, { useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -453,6 +453,7 @@ function App() {
   useEffect(() => {
     if (!data) return
     let ignore = false
+    setError('')
     setDetail(null)
     api(data.key + '/account?id=' + encodeURIComponent(current) + '&hops=' + hops)
       .then((d) => {
@@ -505,7 +506,25 @@ function App() {
     if (scenario.replay?.hub === current) startCase(scenario.original)
     if (scenario.flow?.splitter === current) setIsolated(scenario.flow)
   }
-  if (!data) return <div className="loading splash" role="status"><img src="/velora.png" alt="Velora" />{error || 'Loading network…'}</div>
+  if (!data) {
+    const caseStudy = new URLSearchParams(location.search).get('case') === 'cbi'
+    return (
+      <>
+        <header className="top opening">
+          <div className="brand"><Brand /></div>
+          <ThemeSwitch />
+        </header>
+        <main>
+          <NetworkLoading
+            error={error}
+            onRetry={() => { setError(''); demo(true) }}
+            title={caseStudy ? 'CBI case study' : 'Transaction network'}
+            status={caseStudy ? 'Opening the case file…' : 'Opening the demo ledger…'}
+          />
+        </main>
+      </>
+    )
+  }
   const a = accounts[current],
     ready = detail?.id === current
   const related = data.flows.filter((f) =>
@@ -687,7 +706,7 @@ function App() {
       </nav>
       <Ledger {...{ data, groups, go, open }} startCase={() => startCase(data)} />
       {report}
-      {error && (
+      {error && (ready || tab !== 0) && (
         <p className="error" role="alert">
           {error}
         </p>
@@ -773,7 +792,11 @@ function App() {
               )}
             </>
           ) : (
-            <div className="loading">{error || 'Building network…'}</div>
+            <NetworkLoading
+              error={error}
+              title="Transaction network"
+              status={`Tracing transfers for ${current}…`}
+            />
           )}
         </main>
       ) : (

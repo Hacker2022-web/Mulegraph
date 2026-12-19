@@ -212,12 +212,63 @@ a {
 a:hover {
   color: var(--hot);
 }
+.opening.top {
+  height: min(64px, var(--bar));
+  justify-content: space-between;
+  align-content: center;
+}
+.opening .brand {
+  display: flex;
+  align-items: center;
+}
 .loading {
-  min-height: 75vh;
+  grid-column: 1 / -1;
   display: grid;
   place-items: center;
-  color: var(--subtle);
-  grid-column: 1/-1;
+  align-content: center;
+  min-height: calc(100dvh - var(--bar) - var(--ledger));
+  padding: 24px;
+  text-align: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.loading h1 {
+  font-size: clamp(21px, 3vw, 26px);
+  color: var(--text);
+  letter-spacing: -0.04em;
+  font-weight: 560;
+}
+.loading p {
+  max-width: 42ch;
+  overflow-wrap: anywhere;
+}
+.loading svg {
+  width: min(65vw, 244px);
+  margin-bottom: 16px;
+  stroke: var(--keyline);
+  stroke-width: 1.5;
+  fill: var(--surface);
+}
+.loading .route {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 22 122;
+  animation: trace-route 2.4s linear infinite;
+}
+.loading .route.alt {
+  animation-delay: -1.2s;
+}
+@keyframes trace-route {
+  from { stroke-dashoffset: 22 }
+  to { stroke-dashoffset: -122 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading .route {
+    animation: none;
+    stroke-dasharray: none;
+  }
 }
 .top {
   height: var(--bar);
