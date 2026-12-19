@@ -77,11 +77,18 @@ function Scene({
     }
     const observer = new ResizeObserver(resize)
     observer.observe(canvas.current)
+    // Rebuild cached canvas textures while preserving the camera and playback clock.
+    const palette = new MutationObserver(() => {
+      stage.current = makeStage(canvas.current, model, backdrop, labels.current)
+      resize()
+    })
+    palette.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     let live = true
     document.fonts.ready.then(() => {
       if (live) resize()
     })
     return () => {
+      palette.disconnect()
       observer.disconnect()
       live = false
     }

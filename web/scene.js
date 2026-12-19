@@ -130,7 +130,7 @@ export function makeStage(canvas, model, backdrop, labels) {
   const color = (key) => (cache[key] ??= css.getPropertyValue('--' + key).trim())
   const colors = { High: color('high'), Medium: color('medium'), Low: color('low') }
   const steel = color('steel'),
-    orange = color('signal'),
+    accent = color('signal'),
     hot = color('hot'),
     wire = color('wire')
   const textures = Object.fromEntries(
@@ -374,7 +374,7 @@ export function makeStage(canvas, model, backdrop, labels) {
       const lit = highlight ? model.layer.some((t) => t.src === e.src && t.dst === e.dst) : e.trace && !future
       const important = lit || followed
       const bright = chosen || followed
-      const tone = important ? orange : steel
+      const tone = important ? accent : steel
       const points = e.screen
       ctx.globalAlpha = focus && !chosen ? 0.18 : future && !chosen ? 0.55 : 1
       const weight = e === hover ? 3.2 : followed ? 2.55 : important ? 1.9 : bright ? 1.7 : 1.08
@@ -397,10 +397,10 @@ export function makeStage(canvas, model, backdrop, labels) {
         const p = project(e.curve.getPoint(time))
         const tail = project(e.curve.getPoint(Math.max(0, time - 0.16)))
         const beam = ctx.createLinearGradient(tail.x, tail.y, p.x, p.y)
-        beam.addColorStop(0, orange + '00')
+        beam.addColorStop(0, accent + '00')
         beam.addColorStop(1, color('focus'))
         stroke(ctx, [tail, p], beam, 3)
-        bloom(ctx, p.x, p.y, 22, orange, 'b0')
+        bloom(ctx, p.x, p.y, 22, accent, 'b0')
         disk(ctx, p.x, p.y, 3.2, color('text'))
       }
     }

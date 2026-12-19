@@ -1,23 +1,43 @@
-/* The canvas and the controls share these pigments. Luminance carries depth. */
+/* Keep canvas colors in six-digit hex so the renderer can append alpha. */
 :root {
   color-scheme: dark;
-  --canvas: #0b0d10;
-  --surface: #121417;
-  --raised: #1b1e22;
-  --hover: #24282d;
-  --line: #2b2e32;
-  --keyline: #41464d;
-  --text: #f3f2ef;
-  --subtle: #b7bbc0;
-  --muted: #989fa7;
-  --ink: #101114;
-  --signal: #ff7042;
-  --hot: #ff9061;
-  --brass: #e7b970;
-  --steel: #abc0cd;
-  --wire: #788a98;
-  --high: var(--signal);
+  --canvas: #0e0d13;
+  --surface: #16151d;
+  --raised: #201e29;
+  --hover: #2c2937;
+  --line: #302e3c;
+  --keyline: #4e495e;
+  --text: #f7f6fb;
+  --subtle: #cdc9d8;
+  --muted: #aba6ba;
+  --ink: #16101c;
+  --signal: #e3a3f7;
+  --hot: #efc3ff;
+  --brass: #efbf6c;
+  --steel: #a5c1dc;
+  --wire: #8b98b2;
+  --high: #ff806c;
   --medium: var(--brass);
   --low: var(--steel);
-  --focus: #ffd3b9;
+  --focus: #f5d8ff;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --canvas: #f5f5fa;
+  --surface: #ffffff;
+  --raised: #efedf7;
+  --hover: #e7e3f2;
+  --line: #dddde8;
+  --keyline: #b9b6ca;
+  --text: #1d192c;
+  --subtle: #444056;
+  --muted: #625f76;
+  --ink: #ffffff;
+  --signal: #7833a6;
+  --hot: #602185;
+  --brass: #915900;
+  --steel: #406487;
+  --wire: #586884;
+  --high: #bc3829;
+  --focus: #7226ac;
 }

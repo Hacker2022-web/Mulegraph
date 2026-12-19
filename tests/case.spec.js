@@ -31,7 +31,7 @@ test('case board opens the measured trigger and both report downloads', async ({
     const downloading = page.waitForEvent('download')
     await page.getByRole('button', { name: new RegExp(name) }).click()
     const file = await downloading
-    expect(file.suggestedFilename()).toBe('MuleGraph-cbi-COL-01.' + ext)
+    expect(file.suggestedFilename()).toBe('Velora-cbi-COL-01.' + ext)
     expect((await readFile(await file.path())).subarray(0, prefix.length).toString()).toBe(prefix)
   }
   await page.keyboard.press('Escape')
