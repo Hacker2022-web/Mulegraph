@@ -61,7 +61,7 @@ function sphere(pigment) {
       const index = (j * 192 + i) * 4
       for (let k = 0; k < 3; k++) {
         image.data[index + k] =
-          base[k] * (0.19 + 0.88 * light + 0.75 * rim + 0.48 * bounce) + shine * 51 + rim * 68
+          base[k] * (0.38 + 0.68 * light + 0.75 * rim + 0.48 * bounce) + shine * 26 + rim * 44
       }
       image.data[index + 3] = Math.min(255, (1 - dist) * 7680)
     }
@@ -224,17 +224,7 @@ export function makeStage(canvas, model, backdrop, labels) {
   }
 
   function context(showContext) {
-    const sky = base.createRadialGradient(
-      width * 0.47,
-      height * 0.48,
-      0,
-      width * 0.47,
-      height * 0.48,
-      width * 0.74,
-    )
-    sky.addColorStop(0, color('raised'))
-    sky.addColorStop(0.82, color('canvas'))
-    base.fillStyle = sky
+    base.fillStyle = color('canvas')
     base.fillRect(0, 0, width, height)
     if (flat) return
     base.fillStyle = wire
@@ -267,10 +257,12 @@ export function makeStage(canvas, model, backdrop, labels) {
         n.screen = project(n.position)
         const { x, y, z } = n.screen
         const fade = Math.hypot((x - cx) / width, (y - cy) / height)
+        // Keep background accounts clear of the title and replay controls.
+        const clearance = constrain((Math.min(y, height - y) - 32) / 92, 0, 1)
         n.alpha =
           ids.has(n.id) || z < 4
             ? 0
-            : constrain((fade - 0.16) * 1.3, 0.035, 0.52) * constrain((z - 4) / 6, 0.15, 1)
+            : clearance * constrain((fade - 0.16) * 1.3, 0.035, 0.44) * constrain((z - 4) / 6, 0.15, 1)
       }
       base.lineWidth = 0.65
       base.strokeStyle = steel
@@ -378,10 +370,7 @@ export function makeStage(canvas, model, backdrop, labels) {
       const points = e.screen
       ctx.globalAlpha = focus && !chosen ? 0.18 : future && !chosen ? 0.55 : 1
       const weight = e === hover ? 3.2 : followed ? 2.55 : important ? 1.9 : bright ? 1.7 : 1.08
-      if (important) {
-        stroke(ctx, points, tone + '12', weight + 10)
-        stroke(ctx, points, tone + '24', weight + 4)
-      }
+      if (followed || chosen) stroke(ctx, points, tone + '22', weight + 5)
       stroke(ctx, points, important ? tone : bright ? steel : steel + '95', weight)
       if (!small || important || chosen)
         arrow(
@@ -416,14 +405,7 @@ export function makeStage(canvas, model, backdrop, labels) {
       const pad = r + (main ? 13 : 2)
       occupied.push({ left: x - pad, right: x + pad, top: y - pad, bottom: y + pad })
       if (!flat) {
-        bloom(
-          ctx,
-          x,
-          y,
-          r * (main ? 3.5 : 3.2),
-          tone,
-          node.risk === 'High' ? '51' : node.risk === 'Medium' ? '2e' : '18',
-        )
+        if (main || hovered) bloom(ctx, x, y, r * 2.3, tone, '33')
         ctx.save()
         ctx.beginPath()
         ctx.arc(x, y, r, 0, tau)
