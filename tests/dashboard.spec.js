@@ -294,3 +294,21 @@ test('audio starts on replay, follows payments and honors mute across reloads', 
   await click('Enable transfer sounds')
   await expect.poll(async () => (await tones()).length).toBeGreaterThan(0)
 })
+
+test('risk and account labels keep the theme foreground on hover', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  for (const theme of ['light', 'dark']) {
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    const foreground = await page.locator('body').evaluate(el => getComputedStyle(el).color)
+    for (const level of ['High', 'Medium', 'Low']) {
+      const label = page.locator('.ledger-risk .' + level)
+      await label.hover()
+      await expect(label).toHaveCSS('color', foreground)
+    }
+    const account = page.locator('.node.selected')
+    await account.hover()
+    await expect(account.locator('span').first()).toHaveCSS('color', foreground)
+    if (theme === 'light') await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  }
+})
