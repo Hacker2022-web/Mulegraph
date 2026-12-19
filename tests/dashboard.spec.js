@@ -312,3 +312,18 @@ test('risk and account labels keep the theme foreground on hover', async ({ page
     if (theme === 'light') await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   }
 })
+
+test('opening screen respects reduced motion and can retry a failed ledger request', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' })
+  const pending = new Promise(resolve => page.route('**/api/demo', route => resolve(route), { times: 1 }))
+  await page.goto('/')
+  const request = await pending
+  await expect(page.locator('.loading .route').first()).toHaveCSS('animation-name', 'none')
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  await request.fulfill({ status: 503, json: { detail: 'Ledger unavailable' } })
+  await expect(page.getByRole('alert')).toContainText('Ledger unavailable')
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.locator('.identity')).toContainText('ACC-4100')
+  await expect(page.locator('.loading')).toHaveCount(0)
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
